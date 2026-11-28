@@ -233,37 +233,6 @@ function twinChart() {
   }
 }
 
-function rankChart() {
-  const height = D.cities.length * 17 + 56;
-  const { svg, w } = frame("#chart-rank", height);
-  const pad = { t: 26, r: 46, b: 26, l: 104 };
-  const iw = w - pad.l - pad.r, ih = height - pad.t - pad.b;
-  const g = svg.append("g").attr("transform", `translate(${pad.l},${pad.t})`);
-
-  const x = d3.scaleLinear().domain([0, d3.max(D.cities, d => d.end)]).nice().range([0, iw]);
-  const y = d3.scaleBand(D.cities.map(d => d.city), [0, ih]).padding(0.35);
-  const color = ramp().domain([0, d3.max(D.cities, d => d.end)]);
-
-  g.append("g").attr("class", "axis").call(d3.axisLeft(y).tickSize(0));
-  g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`)
-    .call(d3.axisBottom(x).ticks(5).tickFormat(d => d + "°"));
-  g.append("text").attr("class", "mark-label").attr("y", -10).text("Warming by 2090 to 2100, SSP5-8.5");
-
-  const row = g.selectAll("g.row").data(D.cities).join("g").attr("class", "row")
-    .attr("transform", d => `translate(0,${y(d.city) + y.bandwidth() / 2})`)
-    .style("cursor", "pointer")
-    .on("mousemove", (ev, d) => showTip(ev, `<b>${d.city}</b>, ${d.country}<br>warming <b>${d.end.toFixed(2)}°</b>`))
-    .on("mouseleave", hideTip)
-    .on("click", (ev, d) => { state.city = d.city; d3.select("#twin-pick").property("value", d.city); draw(); });
-
-  row.append("line").attr("x1", 0).attr("x2", d => x(d.end))
-    .attr("stroke", "var(--grid)").attr("stroke-width", 2).attr("stroke-linecap", "round");
-  row.append("circle").attr("cx", d => x(d.end)).attr("r", 5)
-    .attr("fill", d => color(d.end)).attr("stroke", css("--surface")).attr("stroke-width", 1.5);
-  row.append("text").attr("class", "mark-label").attr("x", d => x(d.end) + 10).attr("dy", "0.33em")
-    .text(d => d.end.toFixed(1));
-}
-
 function mapChart() {
   const land = { type: "FeatureCollection", features: D.world.features };
   // size the map to the land's own shape so there is no empty band above or below it
@@ -298,7 +267,6 @@ function mapChart() {
 
 function draw() {
   twinChart();
-  rankChart();
 
   lineChart("#chart-paths", 320, [
     { name: "SSP5-8.5", color: seriesColor(2), values: path(null, "ssp585") },
@@ -359,6 +327,7 @@ Promise.all([
   });
 
   draw();
+  initScrolly();
 
   let t;
   const redraw = () => { clearTimeout(t); t = setTimeout(draw, 150); };
