@@ -445,25 +445,47 @@ footer {
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* the hero city picker reads as part of the kicker line */
+/* the hero city picker: a pill that reads as a button, inside the kicker sentence */
+.hero-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; }
 .kicker-pick { position: relative; display: inline-block; }
 .kicker-pick::after {
-  content: "▾";
-  position: absolute; right: 0.15em; top: 50%; transform: translateY(-50%);
-  pointer-events: none; color: var(--ink-2); font-size: 0.9em;
+  content: "";
+  position: absolute; right: 0.85em; top: 50%;
+  width: 0.42em; height: 0.42em;
+  border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
 }
 .kicker-pick select {
   appearance: none; -webkit-appearance: none;
-  font: inherit; letter-spacing: inherit; text-transform: inherit;
-  color: var(--ink); font-weight: 700;
-  background: transparent;
-  border: 0; border-bottom: 1.5px dashed var(--ink-2);
-  border-radius: 0;
-  padding: 0 1.2em 0.05em 0;
+  font: 700 1.05rem var(--sans);
+  letter-spacing: 0; text-transform: none;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  border: 1.5px solid var(--ink-2);
+  border-radius: 999px;
+  padding: 0.3em 2.1em 0.3em 0.9em;
   cursor: pointer;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+  transition: border-color 0.15s, background 0.15s;
 }
+.kicker-pick select:hover { border-color: var(--ink); background: var(--surface); }
 .kicker-pick select:focus-visible { outline: 2px solid var(--series-2); outline-offset: 3px; }
-.kicker-pick option { text-transform: none; color: var(--ink); background: var(--surface); }
+.kicker-pick option { color: var(--ink); background: var(--surface); }
+
+.pick-hint {
+  display: inline-block;
+  font-size: 0.78rem; letter-spacing: 0.02em; text-transform: none;
+  color: var(--series-2);
+  transition: opacity 0.4s;
+  animation: nudge 1.2s ease-in-out 4.2s 2;
+}
+.pick-hint.is-done { opacity: 0; }
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-5px); }
+}
+@media (prefers-reduced-motion: reduce) { .pick-hint { animation: none; } }
 
 .guess { padding-top: 2.5rem; }
 .guess-fig { padding-top: 0.6rem; }

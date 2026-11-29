@@ -10,6 +10,7 @@ function setCity(name) {
   state.city = name;
   document.querySelectorAll("select.city-pick").forEach(s => { s.value = name; });
   document.querySelectorAll(".js-city").forEach(el => { el.textContent = name; });
+  document.getElementById("pick-hint")?.classList.add("is-done");
   fitHeroPick();
   draw();
   cityHooks.forEach(f => f());
@@ -28,7 +29,10 @@ function fitHeroPick() {
   });
   probe.textContent = sel.value;
   document.body.appendChild(probe);
-  sel.style.width = `calc(${probe.getBoundingClientRect().width}px + 1.3em)`;
+  // the select is border-box, so its width has to include its own padding and border
+  const extra = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"]
+    .reduce((s, k) => s + parseFloat(cs[k]), 0);
+  sel.style.width = `${Math.ceil(probe.getBoundingClientRect().width + extra + 2)}px`;
   probe.remove();
 }
 const focusCity = () => D.cities.find(c => c.city === state.city);
