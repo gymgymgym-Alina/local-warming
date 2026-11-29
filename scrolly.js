@@ -1,6 +1,11 @@
-const FOCUS = "San Diego";
+// The scroll story. It follows whichever city the reader picked (state.city), so the
+// copy in steps 0 to 2 and the stage are rebuilt whenever that changes.
+
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let S = null, curStep = -1, yearTimer = null;
+let S = null, curStep = -1, yearTimer = null, heroTimer = null;
+
+const isFocus = c => c.city === state.city;
+const ordinal = n => n + ({ 1: "st", 2: "nd", 3: "rd" }[(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || "th");
 
 function buildStage() {
   const box = d3.select("#stage");
@@ -29,13 +34,60 @@ function buildStage() {
     .call(d3.axisBottom(x).ticks(5).tickFormat(v => v + "°"));
 
   const gArc = svg.append("g").attr("opacity", 0);
+  const ring = gArc.append("circle").attr("class", "pulse-ring").attr("r", 14);
   const arc = gArc.append("path").attr("class", "twin-arc").attr("stroke", css("--ramp-3"));
   const twinDot = gArc.append("circle").attr("class", "twin-dot").attr("r", 7)
     .attr("fill", css("--series-1"));
-  const twinText = gArc.append("text").attr("class", "twin-label")
+  const twinText = gArc.append("text").attr("class", "twin-label halo")
     .attr("text-anchor", "middle").attr("fill", css("--series-1"));
 
+  // step 4 notes: the 30-city average, the two extremes, how far apart they are,
+  // and the reader's guess on their own city's row
+  const byName = n => D.cities.find(c => c.city === n);
+  const hot = byName("Tehran"), cold = byName("Cape Town");
+  const meanEnd = d3.mean(D.cities, c => c.end);
+  const rowY = c => yb(c.city) + yb.bandwidth() / 2;
+  const gNote4 = svg.append("g").attr("opacity", 0)
+    .attr("transform", `translate(${pad.l},${pad.t})`);
+  gNote4.append("line").attr("class", "split-line")
+    .attr("x1", x(meanEnd)).attr("x2", x(meanEnd)).attr("y1", -4).attr("y2", ih);
+  gNote4.append("text").attr("class", "note halo").attr("text-anchor", "middle")
+    .attr("x", x(meanEnd)).attr("y", -9)
+    .text(`30-city average +${meanEnd.toFixed(1)}°`);
+  for (const c of [hot, cold])
+    gNote4.append("text").attr("class", "note note-strong halo")
+      .attr("x", x(c.end) + 11).attr("y", rowY(c)).attr("dy", "0.33em")
+      .text(`+${c.end.toFixed(1)}°`);
+  noteText(gNote4, iw, rowY(D.cities.at(-4)), [
+    `${(hot.end / cold.end).toFixed(1)}× apart,`,
+    "inside one average"
+  ], "end");
+
+  const f = focusCity();
+  const guess = state.guesses.get(f.city);
+  if (guess != null) {
+    const gx = x(Math.min(guess, x.domain()[1])), gy = rowY(f), half = yb.bandwidth() / 2 + 3;
+    const left = guess < f.end;
+    gNote4.append("line").attr("class", "guess-tick")
+      .attr("x1", gx).attr("x2", gx).attr("y1", gy - half).attr("y2", gy + half);
+    gNote4.append("text").attr("class", "note halo").attr("dy", "0.33em")
+      .attr("x", left ? gx - 6 : gx + 6).attr("y", gy).attr("text-anchor", left ? "end" : "start")
+      .text(guess > x.domain()[1] ? "your guess →" : "your guess");
+  }
+
   const gLink = svg.append("g").attr("opacity", 0);
+
+  // step 5 notes: what the low pathway saves the two cities named in the text
+  const gNote5 = svg.append("g").attr("opacity", 0)
+    .attr("transform", `translate(${pad.l},${pad.t})`);
+  for (const c of ["Riyadh", "Cape Town"].map(byName)) {
+    gNote5.append("line").attr("class", "gap-line")
+      .attr("x1", x(c.low)).attr("x2", x(c.end)).attr("y1", rowY(c)).attr("y2", rowY(c));
+    gNote5.append("text").attr("class", "note halo")
+      .attr("x", x(c.end) + 11).attr("y", rowY(c)).attr("dy", "0.33em")
+      .html(`avoids <tspan class="note-strong">${(c.end - c.low).toFixed(1)}°</tspan>`);
+  }
+
   const gLow = svg.append("g").attr("opacity", 0);
   const gDots = svg.append("g");
   const gNames = svg.append("g").attr("opacity", 0);
@@ -53,7 +105,7 @@ function buildStage() {
     .attr("stroke", css("--surface")).attr("stroke-width", 1.5);
 
   const dots = gDots.selectAll("circle").data(D.cities, c => c.city).join("circle")
-    .attr("class", "city")
+    .attr("class", c => "city" + (isFocus(c) ? " is-selected" : ""))
     .attr("cx", c => pos.map(c)[0]).attr("cy", c => pos.map(c)[1])
     .attr("r", 6).attr("fill", c => color(c.end)).attr("opacity", 0)
     .on("mousemove", (ev, c) => showTip(ev,
@@ -61,7 +113,8 @@ function buildStage() {
     .on("mouseleave", hideTip);
 
   const names = gNames.selectAll("text").data(D.cities, c => c.city).join("text")
-    .attr("class", "mark-label").attr("text-anchor", "end").attr("dy", "0.33em")
+    .attr("class", c => "mark-label" + (isFocus(c) ? " is-focus" : ""))
+    .attr("text-anchor", "end").attr("dy", "0.33em")
     .attr("x", pad.l - 10).attr("y", c => pad.t + yb(c.city) + yb.bandwidth() / 2)
     .text(c => c.city);
 
@@ -70,15 +123,27 @@ function buildStage() {
     .attr("x", w - 10).attr("y", 34).attr("text-anchor", "end").attr("opacity", 0);
 
   S = { svg, w, h, proj, color, x, yb, pad, pos, lowX, max,
-        gLand, gAxis, gArc, arc, twinDot, twinText, gLink, gLow, gDots, gNames,
+        gLand, gAxis, gArc, ring, arc, twinDot, twinText, gLink, gLow, gDots, gNames, gNote4, gNote5,
         links, lows, dots, names, title, bigYear };
 }
 
 function dur(ms) { return REDUCED ? 0 : ms; }
 
+// steps 1 and 2 can be reached straight from the ranked chart (a long scroll, or a new
+// city), so they put the whole stage back on the map rather than assume step 0 ran first
+function mapOnlyFocus() {
+  S.gLand.transition().duration(dur(400)).attr("opacity", 1);
+  for (const g of [S.gAxis, S.gNames, S.gLink, S.gLow])
+    g.transition().duration(dur(300)).attr("opacity", 0);
+  S.dots.transition().duration(dur(600))
+    .attr("cx", c => S.pos.map(c)[0]).attr("cy", c => S.pos.map(c)[1])
+    .attr("r", c => isFocus(c) ? 10 : 6)
+    .attr("opacity", c => isFocus(c) ? 1 : 0);
+}
+
 const STEPS = [
   {   // 0  one city
-    title: "San Diego, average temperature today",
+    title: () => `${state.city}, average temperature today`,
     enter() {
       S.gLand.transition().duration(dur(400)).attr("opacity", 1);
       S.gAxis.transition().duration(dur(400)).attr("opacity", 0);
@@ -89,17 +154,18 @@ const STEPS = [
       S.bigYear.transition().duration(dur(400)).attr("opacity", 0);
       S.dots.transition().duration(dur(800))
         .attr("cx", c => S.pos.map(c)[0]).attr("cy", c => S.pos.map(c)[1])
-        .attr("r", c => c.city === FOCUS ? 10 : 6)
-        .attr("fill", c => c.city === FOCUS ? S.color(0.4) : S.color(c.end))
-        .attr("opacity", c => c.city === FOCUS ? 1 : 0);
+        .attr("r", c => isFocus(c) ? 10 : 6)
+        .attr("fill", c => isFocus(c) ? S.color(0.4) : S.color(c.end))
+        .attr("opacity", c => isFocus(c) ? 1 : 0);
     }
   },
   {   // 1  heat it up
-    title: "The same city, under high emissions",
+    title: () => "The same city, under high emissions",
     enter() {
+      mapOnlyFocus();
       S.gArc.transition().duration(dur(300)).attr("opacity", 0);
       S.bigYear.transition().duration(dur(300)).attr("opacity", 1);
-      const f = D.cities.find(c => c.city === FOCUS);
+      const f = focusCity();
       const i = d3.interpolateNumber(0, f.end);
       const yr = d3.interpolateNumber(2025, 2100);
       if (yearTimer) yearTimer.stop();
@@ -107,34 +173,36 @@ const STEPS = [
       yearTimer = d3.timer(() => {
         const k = Math.min(1, (Date.now() - t0) / span);
         S.bigYear.text(`${Math.round(yr(k))}   +${i(k).toFixed(1)}°`);
-        S.dots.filter(c => c.city === FOCUS).attr("fill", S.color(i(k)));
+        S.dots.filter(isFocus).attr("fill", S.color(i(k)));
         if (k === 1) { yearTimer.stop(); yearTimer = null; }
       });
     },
     exit() { if (yearTimer) { yearTimer.stop(); yearTimer = null; } }
   },
-  {   // 2  the twin
-    title: "Which city has that climate today?",
+  {   // 2  the twin, or the lack of one
+    title: () => focusCity().noMatch ? "No city has that climate today" : "Which city has that climate today?",
     enter() {
-      const f = D.cities.find(c => c.city === FOCUS), t = f.twin;
+      const f = focusCity(), t = f.twin;
       const a = S.proj([f.lon, f.lat]), b = S.proj([t.lon, t.lat]);
       const lift = Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.3;
       S.bigYear.attr("opacity", 1).text(`2100   +${f.end.toFixed(1)}°`);
-      S.dots.filter(c => c.city === FOCUS).attr("fill", S.color(f.end));
+      S.dots.filter(isFocus).attr("fill", S.color(f.end));
       S.arc.attr("d", `M${a[0]},${a[1]} Q${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2 - lift} ${b[0]},${b[1]}`);
       S.twinDot.attr("cx", b[0]).attr("cy", b[1]);
       S.twinText.attr("x", b[0]).attr("y", b[1] + 22)
-        .text(`${t.city} today, ${t.today.toFixed(1)}°C`);
+        .text(f.noMatch
+          ? `closest: ${t.city}, ${f.twinErr.toFixed(1)}° short`
+          : `${t.city} today, ${t.today.toFixed(1)}°C`);
+      // a city with no present-day twin gets a pulsing ring instead of a clean match
+      S.ring.attr("cx", a[0]).attr("cy", a[1]).attr("display", f.noMatch && !REDUCED ? null : "none")
+        .attr("stroke", S.color(f.end));
+      S.arc.attr("stroke-dasharray", f.noMatch ? "2 5" : null);
       S.gArc.transition().duration(dur(600)).attr("opacity", 1);
-      S.gNames.transition().duration(dur(300)).attr("opacity", 0);
-      S.gAxis.transition().duration(dur(300)).attr("opacity", 0);
-      S.dots.transition().duration(dur(600))
-        .attr("cx", c => S.pos.map(c)[0]).attr("cy", c => S.pos.map(c)[1])
-        .attr("opacity", c => c.city === FOCUS ? 1 : 0);
+      mapOnlyFocus();
     }
   },
   {   // 3  everyone
-    title: "Every city has its own number",
+    title: () => "Every city has its own number",
     enter() {
       S.gArc.transition().duration(dur(400)).attr("opacity", 0);
       S.bigYear.transition().duration(dur(400)).attr("opacity", 0);
@@ -145,12 +213,12 @@ const STEPS = [
       S.gLink.transition().duration(dur(400)).attr("opacity", 0);
       S.dots.transition().duration(dur(900)).delay((c, i) => dur(i * 14))
         .attr("cx", c => S.pos.map(c)[0]).attr("cy", c => S.pos.map(c)[1])
-        .attr("r", c => c.city === FOCUS ? 9 : 6)
+        .attr("r", c => isFocus(c) ? 9 : 6)
         .attr("fill", c => S.color(c.end)).attr("opacity", 1);
     }
   },
   {   // 4  line them up
-    title: "Warming by 2090 to 2100, SSP5-8.5",
+    title: () => "Warming by 2090 to 2100, SSP5-8.5",
     enter() {
       S.gArc.transition().duration(dur(300)).attr("opacity", 0);
       S.bigYear.transition().duration(dur(300)).attr("opacity", 0);
@@ -159,21 +227,23 @@ const STEPS = [
       S.gLand.transition().duration(dur(600)).attr("opacity", 0);
       S.dots.transition().duration(dur(1100)).delay((c, i) => dur(i * 16))
         .attr("cx", c => S.pos.rank(c)[0]).attr("cy", c => S.pos.rank(c)[1])
-        .attr("r", c => c.city === FOCUS ? 8 : 5)
+        .attr("r", c => isFocus(c) ? 8 : 5)
         .attr("fill", c => S.color(c.end)).attr("opacity", 1);
       S.gAxis.transition().delay(dur(700)).duration(dur(500)).attr("opacity", 1);
       S.gNames.transition().delay(dur(700)).duration(dur(500)).attr("opacity", 1);
     }
   },
   {   // 5  what cutting emissions buys
-    title: "Both pathways, by 2090 to 2100",
+    title: () => "Both pathways, by 2090 to 2100",
     enter() {
       S.gLand.transition().duration(dur(300)).attr("opacity", 0);
+      S.gArc.transition().duration(dur(300)).attr("opacity", 0);
+      S.bigYear.transition().duration(dur(300)).attr("opacity", 0);
       S.gAxis.attr("opacity", 1);
       S.gNames.attr("opacity", 1);
       S.dots.transition().duration(dur(500))
         .attr("cx", c => S.pos.rank(c)[0]).attr("cy", c => S.pos.rank(c)[1])
-        .attr("r", c => c.city === FOCUS ? 8 : 5).attr("opacity", 1);
+        .attr("r", c => isFocus(c) ? 8 : 5).attr("fill", c => S.color(c.end)).attr("opacity", 1);
       S.lows.attr("cx", c => S.lowX(c)).attr("cy", c => S.pos.rank(c)[1]);
       S.links.attr("x1", c => S.lowX(c)).attr("x2", c => S.pos.rank(c)[0])
         .attr("y1", c => S.pos.rank(c)[1]).attr("y2", c => S.pos.rank(c)[1]);
@@ -188,12 +258,62 @@ function goTo(i) {
   const prev = STEPS[curStep];
   if (prev && prev.exit) prev.exit();
   curStep = i;
-  S.title.text(STEPS[i].title);
+  S.title.text(STEPS[i].title());
   STEPS[i].enter();
+  // notes come in after the dots have settled, and leave at once
+  S.gNote4.transition().delay(i === 4 ? dur(1300) : 0).duration(dur(400)).attr("opacity", i === 4 ? 1 : 0);
+  S.gNote5.transition().delay(i === 5 ? dur(700) : 0).duration(dur(400)).attr("opacity", i === 5 ? 1 : 0);
 }
 
-function initHero() {
-  const f = D.cities.find(c => c.city === FOCUS);
+// rebuild the stage and replay the current step, e.g. after a resize or a new city
+function rebuildStage() {
+  if (yearTimer) { yearTimer.stop(); yearTimer = null; }
+  const k = curStep;
+  buildStage();
+  curStep = -1;
+  goTo(k < 0 ? 0 : k);
+}
+
+// every sentence in the story that names the reader's city or its numbers
+function fillCopy() {
+  const c = focusCity(), t = c.twin, f = d3.format(".1f");
+  const guess = state.guesses.get(c.city);
+  const set = (sel, html) => document.querySelectorAll(sel).forEach(el => { el.innerHTML = html; });
+
+  set(".js-today", `${f(c.today)} degrees`);
+  set(".js-future", `${f(c.future)} degrees`);
+  set(".js-warm", f(c.end));
+  set(".js-save", `${f(c.end - c.low)} degrees`);
+
+  document.getElementById("twin-copy").innerHTML = !c.noMatch
+    ? `<p>So here is another way to say it.</p>
+       <p>By 2100, ${c.city} will have roughly the climate that <b>${t.city}</b> has today.</p>`
+    : c.hotter
+      ? `<p>So here is another way to say it. Except that for ${c.city}, there isn't one.</p>
+         <p>By 2100 it will be <b>hotter than any city on this map is today</b>. The closest, ${t.city}, is still ${f(c.twinErr)} degrees cooler.</p>`
+      : `<p>So here is another way to say it. Except that for ${c.city}, there isn't a good one.</p>
+         <p>By 2100 it will have <b>a climate no city on this map has today</b>. The nearest, ${t.city}, is ${f(c.twinErr)} degrees off.</p>`;
+
+  const rank = D.cities.indexOf(c) + 1;
+  document.getElementById("rank-copy").innerHTML =
+    `<b>${c.city}</b> is the ringed dot, ${rank === 1 ? "the fastest" : `the ${ordinal(rank)} fastest`} warming of the thirty.` +
+    (guess != null ? " The short line on its row is your guess." : "");
+
+  document.getElementById("takeaway-you").innerHTML =
+    `For ${c.city}, the answer is <b>+${f(c.end)}°</b> if emissions stay high and <b>+${f(c.low)}°</b> if they fall.` +
+    (guess != null ? ` You guessed +${f(guess)}°.` : "") +
+    (c.noMatch && c.hotter
+      ? " On the high path it ends the century hotter than anywhere on this map is now."
+      : !c.noMatch ? ` On the high path it ends the century with the climate ${t.city} has today.` : "");
+}
+
+function refreshStory() {
+  fillCopy();
+  rebuildStage();
+}
+
+function playHero() {
+  const f = focusCity();
   if (!f) return;
   const val = document.getElementById("hero-val");
   const when = document.getElementById("hero-when");
@@ -208,6 +328,7 @@ function initHero() {
       `${fade(0.2)} 45%, ${fade(0.45)} 61%, ${fade(0.7)} 76%, ${fade(0.88)} 88%, ${plane} 100%)`);
   };
 
+  if (heroTimer) { heroTimer.stop(); heroTimer = null; }
   if (REDUCED) {
     val.textContent = f.future.toFixed(1);
     when.textContent = "2100, high emissions";
@@ -215,12 +336,16 @@ function initHero() {
     return;
   }
 
+  val.textContent = f.today.toFixed(1);
+  when.textContent = "today";
+  paint(plane);
+
   const temp = d3.interpolateNumber(f.today, f.future);
   const yr = d3.interpolateNumber(2025, 2100);
   const HOLD = 900, RUN = 2800;
   const t0 = Date.now();
 
-  const timer = d3.timer(() => {
+  heroTimer = d3.timer(() => {
     const e = Date.now() - t0;
     if (e < HOLD) return;
     const k = Math.min(1, (e - HOLD) / RUN);
@@ -230,7 +355,8 @@ function initHero() {
     paint(heat(eased));
     if (k === 1) {
       when.textContent = "2100, high emissions";
-      timer.stop();
+      heroTimer.stop();
+      heroTimer = null;
     }
   });
 }
@@ -240,8 +366,10 @@ function initScrolly() {
     c.low = d3.mean(d3.range(2090, 2101), y => D.mean.get(`${c.city}|ssp126|${y}`));
   });
 
-  initHero();
+  fillCopy();
+  playHero();
   buildStage();
+  cityHooks.push(() => { refreshStory(); playHero(); });
 
   const steps = [...document.querySelectorAll(".step")];
   const obs = new IntersectionObserver(entries => {
@@ -259,6 +387,6 @@ function initScrolly() {
   let t;
   addEventListener("resize", () => {
     clearTimeout(t);
-    t = setTimeout(() => { const k = curStep; buildStage(); curStep = -1; goTo(k < 0 ? 0 : k); }, 200);
+    t = setTimeout(rebuildStage, 200);
   });
 }

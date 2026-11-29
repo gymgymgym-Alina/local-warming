@@ -5,7 +5,7 @@ temperature target says very little about any particular city.
 
 Live page: https://gymgymgym-Alina.github.io/local-warming/
 
-Team: TBD
+Team: Abigail Suwargo, Alina Gao, Fei Liang
 
 ## Dataset
 

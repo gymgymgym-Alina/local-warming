@@ -11,16 +11,31 @@
 <header class="hero" id="hero">
   <div class="hero-wash" id="hero-wash"></div>
   <div class="hero-inner">
-    <p class="hero-kicker">San Diego, average temperature</p>
+    <p class="hero-kicker">
+      <label class="kicker-pick"><span class="sr-only">City</span><select id="hero-pick" class="city-pick"></select></label>, average temperature
+    </p>
     <p class="hero-number"><span id="hero-val">18.6</span><span class="hero-deg">°C</span></p>
     <p class="hero-when" id="hero-when">today</p>
     <h1>The world warms by one number. Your city warms by another.</h1>
     <p class="subtitle">Under the high emissions pathway, Cape Town ends the century about 3 degrees warmer. Tehran ends it about 7. Both are inside the same global average.</p>
-    <p class="hero-cue">Scroll to see what that looks like</p>
+    <p class="hero-cue">Pick any of thirty cities above, then scroll</p>
   </div>
 </header>
 
 <main>
+
+  <section class="guess" id="guess">
+    <h2>First, a guess</h2>
+    <p>If emissions stay high, how much warmer will <b class="js-city">San Diego</b> be by the end of the century?</p>
+    <figure class="guess-fig">
+      <div id="chart-guess" class="chart"></div>
+      <div class="guess-actions">
+        <button type="button" id="guess-go" class="btn" disabled>Lock in my guess</button>
+        <button type="button" id="guess-skip" class="btn-link">Skip, just show me</button>
+      </div>
+      <p class="guess-result" id="guess-result" aria-live="polite"></p>
+    </figure>
+  </section>
 
   <section class="scrolly">
     <div class="scrolly-graphic">
@@ -29,22 +44,22 @@
 
     <div class="scrolly-steps">
       <div class="step" data-step="0"><div class="step-inner">
-        <p>This is San Diego. Today it averages <b>18.6 degrees</b>.</p>
+        <p>This is <span class="js-city">San Diego</span>. Today it averages <b class="js-today">18.6 degrees</b>.</p>
         <p>That number has been roughly steady for as long as anyone there has been alive.</p>
       </div></div>
 
       <div class="step" data-step="1"><div class="step-inner">
-        <p>Run the clock forward to 2100 under high emissions and it reaches <b>23.0 degrees</b>.</p>
-        <p>That is 4.4 degrees of warming. Written down, it is a small number. It is very hard to feel.</p>
+        <p>Run the clock forward to 2100 under high emissions and it reaches <b class="js-future">23.0 degrees</b>.</p>
+        <p>That is <span class="js-warm">4.4</span> degrees of warming. Written down, it is a small number. It is very hard to feel.</p>
       </div></div>
 
-      <div class="step" data-step="2"><div class="step-inner">
+      <div class="step" data-step="2"><div class="step-inner" id="twin-copy">
         <p>So here is another way to say it.</p>
         <p>By 2100, San Diego will have roughly the climate that <b>Riyadh</b> has today.</p>
       </div></div>
 
       <div class="step" data-step="3"><div class="step-inner">
-        <p>San Diego is not special. Every city on this map has its own number.</p>
+        <p><span class="js-city">San Diego</span> is not special. Every city on this map has its own number.</p>
         <p>They are not the same number. The darkest dots warm more than twice as fast as the lightest.</p>
       </div></div>
 
@@ -52,12 +67,13 @@
         <p>Take the cities off the map and line them up.</p>
         <p>Tehran gains <b>7.5 degrees</b>. Cape Town gains <b>3.1</b>. Both of those sit inside the same global average of 5.5.</p>
         <p>That is the whole problem with a single global target. It is an average of outcomes this far apart.</p>
+        <p id="rank-copy"></p>
       </div></div>
 
       <div class="step" data-step="5"><div class="step-inner">
         <p>Now add the low emissions pathway in blue.</p>
         <p>The gap between each pair of dots is what cutting emissions buys that particular city. Riyadh avoids 5.5 degrees. Cape Town avoids 2.3.</p>
-        <p>Every city gains. No two cities gain the same amount.</p>
+        <p>Every city gains. No two cities gain the same amount. <span class="js-city">San Diego</span> avoids <b class="js-save">3.0 degrees</b>.</p>
       </div></div>
     </div>
   </section>
@@ -68,7 +84,7 @@
     <figure class="twin">
       <div class="controls">
         <label for="twin-pick">Pick a city
-          <select id="twin-pick"></select>
+          <select id="twin-pick" class="city-pick"></select>
         </label>
       </div>
       <p class="twin-line" id="twin-line"></p>
@@ -90,7 +106,7 @@
 
   <section>
     <h2>But the average is not where anyone lives</h2>
-    <p>Drag the year and the map recolors. Switch the pathway and watch which places pull away from the pack first. Click any city to pin it.</p>
+    <p>Drag the year and the map recolors. Switch the pathway and watch which places pull away from the pack first. Click any city to pin it, and the two charts below will follow it.</p>
     <figure>
       <div class="controls">
         <label for="year">Year
@@ -103,8 +119,8 @@
         </fieldset>
       </div>
       <div id="chart-map" class="chart"></div>
-      <div class="legend" id="legend-map"></div>
-      <figcaption>Each circle is one city. Color is warming against its own 1981 to 2010 average.</figcaption>
+      <div id="strip-map" class="chart strip"></div>
+      <figcaption>Each circle is one city. Size and color show warming against the city's own 1981 to 2010 average, and the strip underneath lines up all thirty cities on that same scale for the chosen year. Hover a dot in either to find it in the other. The labelled cities are the three that warm most and the three that warm least by 2090 to 2100 on the chosen pathway. Click any city to pin it: its label gets an outline, and the two charts below follow it.</figcaption>
     </figure>
     <figure>
       <div id="chart-city" class="chart"></div>
@@ -125,6 +141,7 @@
   <section class="takeaway">
     <h2>Takeaway</h2>
     <p>A global average is a budget, not a forecast for a place. The same 5 degrees of global warming is 3 degrees in one city and 7 in another, and the spread between models is almost as wide as the spread between pathways. If you want to know what warming means for somewhere, you have to ask about somewhere.</p>
+    <p class="takeaway-you" id="takeaway-you"></p>
   </section>
 
   <section class="writeup" id="writeup">
@@ -148,6 +165,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="main.js"></script>
+<script src="guess.js"></script>
 <script src="scrolly.js"></script>
 </body>
 </html>
