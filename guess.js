@@ -60,7 +60,7 @@ function drawGuess(animate = false) {
   const h = 132;
   const ty = 72;                         // centre of the track
   const x = d3.scaleLinear([0, GUESS_MAX], [16, w - 16]);
-  const color = ramp().domain([0, d3.max(D.cities, d => d.end)]);
+  const color = warmColor();
   const svg = box.append("svg").attr("viewBox", `0 0 ${w} ${h}`);
 
   // place a label over x without running off either edge

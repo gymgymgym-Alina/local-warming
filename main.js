@@ -38,9 +38,11 @@ function fitHeroPick() {
 const focusCity = () => D.cities.find(c => c.city === state.city);
 
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const ramp = () => d3.scaleSequential(
-  d3.interpolateRgbBasis([css("--ramp-0"), css("--ramp-1"), css("--ramp-2"), css("--ramp-3"), css("--ramp-4")])
-);
+// warming is colored in five binned steps, not a smooth ramp, so each shade reads as a range
+// (under 2 degrees, 2 to 4, 4 to 6, 6 to 8, 8 and up) and position carries the exact value
+const WARM_BINS = [2, 4, 6, 8];
+const warmColor = () => d3.scaleThreshold(WARM_BINS,
+  ["--ramp-0", "--ramp-1", "--ramp-2", "--ramp-3", "--ramp-4"].map(css));
 const seriesColor = i => css(`--series-${i}`);
 
 const tipEl = d3.select("#tip");
@@ -152,7 +154,7 @@ function gapBracket(c, hi, lo, lines) {
   noteText(c.g, bx - 8, (y0 + y1) / 2 - (lines.length - 1) * 7 + 4, lines, "end");
 }
 
-function lineChart(sel, height, series, { yLabel, xDomain, yDomain, split = 2014, annotate, pad = { t: 24, r: 76, b: 32, l: 46 } }) {
+function lineChart(sel, height, series, { yLabel, xDomain, yDomain, split = 2014, annotate, pad = { t: 24, r: 92, b: 32, l: 48 } }) {
   const { svg, w } = frame(sel, height);
   const iw = w - pad.l - pad.r, ih = height - pad.t - pad.b;
   const g = svg.append("g").attr("transform", `translate(${pad.l},${pad.t})`);
@@ -235,72 +237,6 @@ function lineChart(sel, height, series, { yLabel, xDomain, yDomain, split = 2014
     .on("mouseleave", () => { hideTip(); rule.style("opacity", 0); dots.selectAll("circle").remove(); });
 }
 
-function twinChart() {
-  const c = D.cities.find(d => d.city === state.city);
-  const t = c.twin;
-  const f = d3.format(".1f");
-
-  const headline = !c.noMatch
-    ? `By 2100, <b>${c.city}</b> will feel like <b>${t.city}</b> does today.`
-    : c.hotter
-      ? `By 2100, <b>${c.city}</b> will be hotter than any city on this map is today.`
-      : `By 2100, <b>${c.city}</b> lands between the cities on this map.`;
-
-  const stem = `${c.city} averages ${f(c.today)}\u00B0C today and ${f(c.future)}\u00B0C by the end of the century.`;
-  const detail = !c.noMatch
-    ? `${stem} ${t.city} averages ${f(t.today)}\u00B0C today.`
-    : c.hotter
-      ? `${stem} The closest city here is ${t.city}, and it is still ${f(c.twinErr)} degrees cooler than that.`
-      : `${stem} No city here is close, the nearest being ${t.city}, ${f(c.twinErr)} degrees away.`;
-
-  d3.select("#twin-line").html(headline);
-  d3.select("#twin-detail").html(detail);
-
-  const height = 360;
-  const { svg, w } = frame("#chart-twin", height);
-  const land = { type: "FeatureCollection", features: D.world.features };
-  const proj = d3.geoNaturalEarth1().fitExtent([[8, 12], [w - 8, height - 12]], land);
-
-  svg.append("g").selectAll("path").data(land.features).join("path")
-    .attr("class", "land").attr("d", d3.geoPath(proj));
-
-  const warm = css("--ramp-3");
-  const cool = css("--series-1");
-  const a = proj([c.lon, c.lat]);
-  const b = proj([t.lon, t.lat]);
-
-  if (!c.noMatch) {
-    const lift = Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.3;
-    svg.append("path")
-      .attr("class", "twin-arc")
-      .attr("d", `M${a[0]},${a[1]} Q${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2 - lift} ${b[0]},${b[1]}`)
-      .attr("stroke", warm);
-
-    const pin = svg.append("g");
-    pin.append("circle").attr("class", "twin-dot")
-      .attr("cx", b[0]).attr("cy", b[1]).attr("r", 7).attr("fill", cool);
-    pin.append("text").attr("class", "twin-label")
-      .attr("x", b[0]).attr("y", b[1] + 22).attr("text-anchor", "middle")
-      .attr("fill", cool)
-      .text(`${t.city} today, ${f(t.today)}\u00B0`);
-  }
-
-  const here = svg.append("g");
-  here.append("circle").attr("class", "twin-dot")
-    .attr("cx", a[0]).attr("cy", a[1]).attr("r", 8).attr("fill", warm);
-  here.append("text").attr("class", "twin-label")
-    .attr("x", a[0]).attr("y", a[1] - 15).attr("text-anchor", "middle")
-    .attr("fill", warm)
-    .text(`${c.city} in 2100, ${f(c.future)}\u00B0`);
-
-  if (c.noMatch) {
-    svg.append("text").attr("class", "twin-label")
-      .attr("x", a[0]).attr("y", a[1] + 24).attr("text-anchor", "middle")
-      .attr("fill", css("--ink-2"))
-      .text(c.hotter ? "no city here is that hot today" : "no close match on this map");
-  }
-}
-
 // warming range across every city, year and pathway, so the map and strip keep one scale
 // while the slider moves and a city's color and position mean the same thing in 1960 and 2100
 let warmRange = null;
@@ -317,8 +253,24 @@ function hotCity(city) {
   d3.selectAll("#chart-map, #strip-map").classed("has-hot", !!city);
   d3.selectAll("#chart-map circle.city, #strip-map circle.city").classed("is-hot", d => d.city === city);
 }
+// one decimal with a sign, and no "-0.0" for values that round to zero
+const signed = v => { const r = Math.round(v * 10) / 10; return (r > 0 ? "+" : "") + (r === 0 ? 0 : r).toFixed(1); };
 const cityTip = (ev, d) => showTip(ev,
-  `<b>${d.city}</b>, ${d.country}<br>${state.year}: <b>${d.v >= 0 ? "+" : ""}${d.v.toFixed(1)}°</b> against its 1981 to 2010 average`);
+  `<b>${d.city}</b>, ${d.country}<br>${state.year}: <b>${signed(d.v)}°</b> against its 1981 to 2010 average`);
+
+// the map and strip are built once per draw (a new city, size or theme). The year and the
+// pathway only move the existing dots, so each circle stays the same city while the
+// slider or Play runs and the reader can watch it darken instead of seeing it redrawn
+let M = null;
+
+function cityDots(sel) {
+  return sel.append("circle")
+    .attr("class", "city")
+    .on("mouseenter", (ev, d) => hotCity(d.city))
+    .on("mousemove", cityTip)
+    .on("mouseleave", () => { hideTip(); hotCity(null); })
+    .on("click", (ev, d) => setCity(d.city));
+}
 
 function mapChart() {
   const land = { type: "FeatureCollection", features: D.world.features };
@@ -332,27 +284,39 @@ function mapChart() {
   hotCity(null);
   hideTip();
   const proj = d3.geoNaturalEarth1().fitExtent([[6, 10], [w - 6, height - 10]], land);
-  const geo = d3.geoPath(proj);
   const [lo, hi] = getWarmRange();
-  const color = ramp().domain([0, d3.max(D.cities, d => d.end)]).clamp(true);
+  const color = warmColor();
   // size repeats the color, so warming reads even where two oranges look alike
   const r = d3.scaleSqrt([0, hi], [4, 10]).clamp(true);
 
   svg.append("g").selectAll("path").data(land.features).join("path")
-    .attr("class", "land").attr("d", geo);
+    .attr("class", "land").attr("d", d3.geoPath(proj));
 
+  M = {
+    proj, color, r,
+    gDots: svg.append("g"),
+    gLabels: svg.append("g").attr("pointer-events", "none"),
+    strip: buildStrip(lo, hi, color)
+  };
+  updateMap(0);
+}
+
+// move the map and strip to state.year and state.scenario over ms milliseconds
+function updateMap(ms = 0, ease = d3.easeCubicOut) {
+  if (!M) return;
+  const { proj, color, r } = M;
+  const t = d3.transition().duration(ms).ease(ease);
   const pts = D.cities.map(c => ({ ...c, v: at(c.city, state.scenario, state.year), p: proj([c.lon, c.lat]) }))
-    .filter(c => c.p && c.v != null)
-    .sort((a, b) => d3.descending(a.v, b.v));   // big dots first, so small ones stay clickable on top
+    .filter(c => c.p && c.v != null);
 
-  svg.append("g").selectAll("circle").data(pts, d => d.city).join("circle")
-    .attr("class", d => "city" + (d.city === state.city ? " is-selected" : ""))
-    .attr("cx", d => d.p[0]).attr("cy", d => d.p[1]).attr("r", d => r(d.v))
-    .attr("fill", d => color(d.v))
-    .on("mouseenter", (ev, d) => hotCity(d.city))
-    .on("mousemove", cityTip)
-    .on("mouseleave", () => { hideTip(); hotCity(null); })
-    .on("click", (ev, d) => setCity(d.city));
+  M.gDots.selectAll("circle").data(pts, d => d.city)
+    .join(enter => cityDots(enter)
+      .attr("cx", d => d.p[0]).attr("cy", d => d.p[1])
+      .attr("r", d => r(d.v)).attr("fill", d => color(d.v)))
+    .classed("is-selected", d => d.city === state.city)
+    .sort((a, b) => d3.descending(a.v, b.v))   // big dots first, so small ones stay clickable on top
+    .transition(t)
+    .attr("r", d => r(d.v)).attr("fill", d => color(d.v));
 
   // name the three fastest and three slowest warming cities, plus the pinned one.
   // they are chosen by the 2090 to 2100 average for the selected pathway, not by the
@@ -365,13 +329,40 @@ function mapChart() {
   const pinned = pts.find(d => d.city === state.city);
   if (pinned) named.set(pinned.city, pinned);
 
-  const labels = svg.append("g").attr("pointer-events", "none")
-    .selectAll("g").data([...named.values()]).join("g")
-    .attr("transform", d => `translate(${d.p[0] + r(d.v) + 5},${d.p[1]})`);
+  M.gLabels.selectAll("*").remove();
+  const isPin = d => d.city === state.city;
+  const labels = M.gLabels.selectAll("g")
+    .data([...named.values()].sort((a, b) => isPin(b) - isPin(a)))
+    .join("g");
   labels.append("text")
-    .attr("class", d => "note" + (d.city === state.city ? " note-strong" : " halo"))
+    .attr("class", d => "note" + (isPin(d) ? " note-strong" : " halo"))
     .attr("dy", "0.33em")
-    .text(d => `${d.city} ${d.v >= 0 ? "+" : ""}${d.v.toFixed(1)}°`);
+    .text(d => `${d.city} ${signed(d.v)}°`);
+  // neighbours like London and Paris, or Riyadh and Tehran, would print on top of each other
+  // or across each other's dots. each label tries right of its dot, then left, above and
+  // below, and keeps the spot that runs into the fewest labels (counted heavily) and dots.
+  // the pinned city goes first, so its label never moves to make room
+  const taken = [];
+  const discs = pts.map(d => ({ city: d.city, x: d.p[0] - r(d.v), y: d.p[1] - r(d.v), w: 2 * r(d.v), h: 2 * r(d.v) }));
+  const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  labels.each(function (d) {
+    const g = d3.select(this), t = g.select("text"), k = r(d.v) + 5;
+    const spots = [[k, 0, "start"], [-k, 0, "end"], [0, -k - 7, "middle"], [0, k + 9, "middle"]];
+    let best = null;
+    for (const [dx, dy, anchor] of spots) {
+      t.attr("text-anchor", anchor);
+      const b = t.node().getBBox();
+      const text = { x: d.p[0] + dx + b.x, y: d.p[1] + dy + b.y, w: b.width, h: b.height };
+      const box = { x: text.x - 6, y: text.y - 3, w: text.w + 12, h: text.h + 6 };
+      const cost = 10 * taken.filter(o => hit(o, box)).length
+        + discs.filter(o => o.city !== d.city && hit(o, text)).length;
+      if (!best || cost < best.cost) best = { cost, dx, dy, anchor, box };
+      if (cost === 0) break;
+    }
+    t.attr("text-anchor", best.anchor);
+    g.attr("transform", `translate(${d.p[0] + best.dx},${d.p[1] + best.dy})`);
+    taken.push(best.box);
+  });
   // the pinned city's label sits in an outlined pill, so it reads as a selection, not a note
   labels.filter(d => d.city === state.city).each(function () {
     const b = this.querySelector("text").getBBox();
@@ -380,84 +371,107 @@ function mapChart() {
       .attr("rx", (b.height + 6) / 2);
   });
 
-  mapStrip(pts, color, lo, hi);
+  updateStrip(pts, t);
 }
 
 // every city as a dot on one warming axis for the selected year: the map's legend and a
 // ranked view in one, so "which warms more" is read from position instead of shade
-function mapStrip(pts, color, lo, hi) {
-  const R = 5, base = 62, barY = base + R + 6;
-  const box = d3.select("#strip-map");
-  const w0 = box.node().getBoundingClientRect().width || 640;
-  const x = d3.scaleLinear([lo, hi], [12, w0 - 12]).clamp(true);
+// 15 rows is what the most crowded year needs at this dot size, so no two dots ever overlap:
+// in 1950 the thirty cities stand in a tall pile, and by 2100 they have spread along the axis
+const STRIP = { R: 4.5, base: 62, MAX_ROWS: 15 };
 
-  // stack dots that would overlap into rows, lowest value first. The height is fixed at
-  // MAX_ROWS so the page does not jump while the slider moves; in the early years, when all
-  // thirty sit within a degree of each other, extra dots overlap in the roomiest row instead
-  const MAX_ROWS = 6;
-  const rows = [];
-  const placed = [...pts].sort((a, b) => a.v - b.v).map(d => {
-    const px = x(d.v);
-    let k = rows.findIndex(last => px - last >= 2 * R + 1);
-    if (k < 0 && rows.length < MAX_ROWS) { k = rows.length; rows.push(px); }
-    else if (k < 0) k = d3.minIndex(rows);
-    rows[k] = px;
-    return { ...d, sx: px, sy: base - k * (2 * R + 1) };
-  });
+function buildStrip(lo, hi, color) {
+  const { R, base, MAX_ROWS } = STRIP, barY = base + R + 6;
+  const w0 = d3.select("#strip-map").node().getBoundingClientRect().width || 640;
+  const x = d3.scaleLinear([lo, hi], [12, w0 - 12]).clamp(true);
+  // the height is fixed at MAX_ROWS so the page does not jump while the slider moves
   const top = base - (MAX_ROWS - 1) * (2 * R + 1) - R - 4;
   const shift = 4 - top;
   const { svg } = frame("#strip-map", barY + 28 + shift);
   const g = svg.append("g").attr("transform", `translate(0,${shift})`);
 
-  const gid = "strip-grad";
-  const grad = svg.append("defs").append("linearGradient").attr("id", gid);
-  d3.range(0, 1.0001, 0.1).forEach(t => grad.append("stop")
-    .attr("offset", t).attr("stop-color", color(lo + t * (hi - lo))));
-  g.append("rect").attr("x", x(lo)).attr("y", barY).attr("width", x(hi) - x(lo)).attr("height", 5)
-    .attr("rx", 2.5).attr("fill", `url(#${gid})`);
+  // the color key: one solid block per bin, lined up with the axis below it
+  const edges = [lo, ...WARM_BINS.filter(t => t > lo && t < hi), hi];
+  g.append("g").selectAll("rect").data(d3.pairs(edges)).join("rect")
+    .attr("x", ([a]) => x(a)).attr("width", ([a, b]) => x(b) - x(a))
+    .attr("y", barY).attr("height", 6).attr("fill", ([a]) => color(a));
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${barY + 8})`)
     .call(d3.axisBottom(x).ticks(Math.min(hi - lo, 10)).tickFormat(d => (d > 0 ? "+" : "") + d + "°")
       .tickSizeOuter(0))
     .call(a => a.select(".domain").remove());
   g.append("line").attr("class", "split-line")
     .attr("x1", x(0)).attr("x2", x(0)).attr("y1", top).attr("y2", barY);
+
+  return { x, lo, hi, color, barY, gNote: g.append("g"), gDots: g.append("g") };
+}
+
+function updateStrip(pts, t) {
+  const S = M.strip, { R, base, MAX_ROWS } = STRIP;
+
+  // stack dots that would overlap into rows, lowest value first
+  const rows = [];
+  const placed = [...pts].sort((a, b) => a.v - b.v).map(d => {
+    const px = S.x(d.v);
+    let k = rows.findIndex(last => px - last >= 2 * R + 1);
+    if (k < 0 && rows.length < MAX_ROWS) { k = rows.length; rows.push(px); }
+    else if (k < 0) k = d3.minIndex(rows);
+    rows[k] = px;
+    return { ...d, sx: px, sy: base - k * (2 * R + 1) };
+  });
+
   // the strip's own label goes at whichever end the dots have left empty:
   // the right end while the cities still sit near zero, the left end once they have warmed
-  const early = d3.median(pts, d => d.v) < (lo + hi) / 2;
-  noteText(g, early ? x(hi) : x(lo), barY - 22,
+  const early = d3.median(pts, d => d.v) < (S.lo + S.hi) / 2;
+  S.gNote.selectAll("*").remove();
+  noteText(S.gNote, early ? S.x(S.hi) : S.x(S.lo), S.barY - 22,
     [`all 30 cities in ${state.year}`, "warming →"], early ? "end" : "start");
 
-  g.append("g").selectAll("circle").data(placed, d => d.city).join("circle")
-    .attr("class", d => "city" + (d.city === state.city ? " is-selected" : ""))
-    .attr("cx", d => d.sx).attr("cy", d => d.sy).attr("r", R)
-    .attr("fill", d => color(d.v))
-    .on("mouseenter", (ev, d) => hotCity(d.city))
-    .on("mousemove", cityTip)
-    .on("mouseleave", () => { hideTip(); hotCity(null); })
-    .on("click", (ev, d) => setCity(d.city));
+  S.gDots.selectAll("circle").data(placed, d => d.city)
+    .join(enter => cityDots(enter)
+      .attr("cx", d => d.sx).attr("cy", d => d.sy).attr("r", R).attr("fill", d => S.color(d.v)))
+    .classed("is-selected", d => d.city === state.city)
+    .transition(t)
+    .attr("cx", d => d.sx).attr("cy", d => d.sy).attr("fill", d => S.color(d.v));
+}
+
+// Play runs the year from 1950 (or wherever the slider is) to 2100, one year per tick
+const PLAY_MS = 60;
+let playTimer = null;
+
+function setYear(y, ms, ease) {
+  state.year = y;
+  document.getElementById("year").value = y;
+  document.getElementById("year-out").textContent = y;
+  updateMap(ms, ease);
+}
+
+function playButton(on) {
+  const b = document.getElementById("play");
+  b.innerHTML = on ? "&#10074;&#10074; Pause" : "&#9654; Play";
+  b.setAttribute("aria-label", on ? "Pause" : "Play years 1950 to 2100");
+  b.classList.toggle("is-on", on);
+}
+
+function stopPlay() {
+  if (playTimer) { playTimer.stop(); playTimer = null; }
+  playButton(false);
+}
+
+function startPlay() {
+  // from the default 2095, or anywhere near the end, Play means "run the whole century"
+  if (state.year >= 2090) setYear(1950, 0);
+  playButton(true);
+  playTimer = d3.interval(() => {
+    if (state.year >= 2100) return stopPlay();
+    setYear(state.year + 1, PLAY_MS, d3.easeLinear);
+  }, PLAY_MS);
 }
 
 function draw() {
   drawGuess();
-  twinChart();
-
-  const meanHi = path(null, "ssp585"), meanLo = path(null, "ssp126");
-  lineChart("#chart-paths", 320, [
-    { name: "SSP5-8.5", color: seriesColor(2), values: meanHi },
-    { name: "SSP1-2.6", color: seriesColor(1), values: meanLo }
-  ], {
-    yLabel: "Mean warming across 30 cities",
-    annotate: c => {
-      const hi = endAvg(meanHi), lo = endAvg(meanLo);
-      gapBracket(c, hi, lo, ["cutting emissions", `avoids ${(hi - lo).toFixed(1)}°`]);
-    }
-  });
-  legend("#legend-paths", [
-    { name: "SSP5-8.5 high emissions", color: seriesColor(2) },
-    { name: "SSP1-2.6 low emissions", color: seriesColor(1) }
-  ]);
-
   mapChart();
+
+  const meanHi = path(null, "ssp585");
 
   const cityHi = path(state.city, "ssp585"), cityLo = path(state.city, "ssp126");
   lineChart("#chart-city", 300, [
@@ -532,10 +546,11 @@ Promise.all([
   initGuess();
 
   const slider = document.getElementById("year");
-  const out = document.getElementById("year-out");
-  slider.oninput = e => { state.year = +e.target.value; out.textContent = state.year; mapChart(); };
+  // dragging takes over from Play; a short transition smooths the jumps between years
+  slider.oninput = e => { stopPlay(); setYear(+e.target.value, 120); };
+  document.getElementById("play").onclick = () => (playTimer ? stopPlay() : startPlay());
   document.querySelectorAll("input[name=scen]").forEach(r => {
-    r.onchange = e => { state.scenario = e.target.value; mapChart(); };
+    r.onchange = e => { state.scenario = e.target.value; updateMap(500); };
   });
 
   draw();

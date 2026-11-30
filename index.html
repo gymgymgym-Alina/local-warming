@@ -19,12 +19,18 @@
     <p class="hero-number"><span id="hero-val">18.6</span><span class="hero-deg">°C</span></p>
     <p class="hero-when" id="hero-when">today</p>
     <h1>The world warms by one number. Your city warms by another.</h1>
-    <p class="subtitle">Under the high emissions pathway, Cape Town ends the century about 3 degrees warmer. Tehran ends it about 7. Both are inside the same global average.</p>
+    <p class="subtitle">Under the high emissions pathway, Cape Town ends the century about 3 degrees warmer. Tehran ends it about 7.5. Both are hidden inside one average.</p>
     <p class="hero-cue">Choose from thirty cities at the top, or scroll to start</p>
   </div>
 </header>
 
 <main>
+
+  <section class="intro">
+    <p>Climate goals come as one number. The Paris Agreement aims to keep global warming well below 2 degrees, ideally 1.5, and every headline repeats it.</p>
+    <p>But nobody lives in the global average. In the same high emissions future, some of the thirty cities here warm by about 3 degrees and others by more than 7.</p>
+    <p>So the question that matters is not how much the world warms. It is how much your city does, and how much of that cutting emissions would spare it.</p>
+  </section>
 
   <section class="guess" id="guess">
     <h2>First, a guess</h2>
@@ -67,8 +73,8 @@
 
       <div class="step" data-step="4"><div class="step-inner">
         <p>Take the cities off the map and line them up.</p>
-        <p>Tehran gains <b>7.5 degrees</b>. Cape Town gains <b>3.1</b>. Both of those sit inside the same global average of 5.5.</p>
-        <p>That is the whole problem with a single global target. It is an average of outcomes this far apart.</p>
+        <p>Tehran gains <b>7.5 degrees</b>. Cape Town gains <b>3.1</b>. Both of those sit inside the same thirty-city average of 5.5.</p>
+        <p>That is the whole problem with a single number. It is an average of outcomes this far apart.</p>
         <p id="rank-copy"></p>
       </div></div>
 
@@ -77,40 +83,21 @@
         <p>The gap between each pair of dots is what cutting emissions buys that particular city. Riyadh avoids 5.5 degrees. Cape Town avoids 2.3.</p>
         <p>Every city gains. No two cities gain the same amount. <span class="js-city">San Diego</span> avoids <b class="js-save">3.0 degrees</b>.</p>
       </div></div>
+
+      <div class="step" data-step="6"><div class="step-inner">
+        <p>One last thing. Each dot is the average of four climate models, and they do not agree.</p>
+        <p>The bars show the range across the four. For <span class="js-city">San Diego</span> the models land anywhere from <b class="js-mrange">3.6 to 5.6 degrees</b>. One model, CanESM5, runs hottest for 23 of the 30 cities.</p>
+        <p>For a typical city, the models disagree by almost as much as the two pathways differ. What none of them disagree on is the direction. Every bar sits well above zero.</p>
+      </div></div>
     </div>
   </section>
 
   <section>
-    <h2>So what about your city?</h2>
-    <p>Pick any of the thirty and we will find the city whose climate today is closest to its climate in 2100.</p>
-    <figure class="twin">
-      <div class="controls">
-        <label for="twin-pick">Pick a city
-          <select id="twin-pick" class="city-pick"></select>
-        </label>
-      </div>
-      <p class="twin-line" id="twin-line"></p>
-      <div id="chart-twin" class="chart"></div>
-      <p class="twin-detail" id="twin-detail"></p>
-      <figcaption>We took each city's average temperature in 2090 to 2100 under SSP5-8.5, then looked for the city whose temperature today is closest to it. Eight of the thirty have no match at all, because their future is hotter than any city here is today.</figcaption>
-    </figure>
-  </section>
-
-  <section>
-    <h2>Every model agrees on the direction</h2>
-    <p>There is no real argument about whether these cities get warmer. Averaged across all thirty, both pathways rise, and the gap between them is the choice we make about emissions.</p>
-    <figure>
-      <div id="chart-paths" class="chart"></div>
-      <div class="legend" id="legend-paths"></div>
-      <figcaption>Mean warming across the thirty cities. History to 2014, then the two pathways.</figcaption>
-    </figure>
-  </section>
-
-  <section>
-    <h2>But the average is not where anyone lives</h2>
-    <p>Drag the year and the map recolors. Switch the pathway and watch which places pull away from the pack first. Click any city to pin it, and the two charts below will follow it.</p>
+    <h2>Now explore it yourself</h2>
+    <p>Press play to run the clock from 1950 to 2100, or drag the year yourself. Switch the pathway and watch which places pull away from the pack first. Click any city to make it yours, and the charts below will follow it.</p>
     <figure>
       <div class="controls">
+        <button type="button" id="play" class="btn btn-play" aria-label="Play years 1950 to 2100">&#9654; Play</button>
         <label for="year">Year
           <input type="range" id="year" min="1950" max="2100" step="1" value="2095">
           <output id="year-out">2095</output>
@@ -124,15 +111,20 @@
       <div id="strip-map" class="chart strip"></div>
       <figcaption>Each circle is one city. Size and color show warming against the city's own 1981 to 2010 average, and the strip underneath lines up all thirty cities on that same scale for the chosen year. Hover a dot in either to find it in the other. The labelled cities are the three that warm most and the three that warm least by 2090 to 2100 on the chosen pathway. Click any city to pin it: its label gets an outline, and the two charts below follow it.</figcaption>
     </figure>
+  </section>
+
+  <section>
+    <h2>What the choice means for <span class="js-city">San Diego</span></h2>
+    <p>The same city on both pathways, year by year. The gap that opens up by the end of the century is what cutting emissions buys this one place.</p>
     <figure>
       <div id="chart-city" class="chart"></div>
-      <figcaption>The pinned city on both pathways, with the global thirty-city mean for comparison.</figcaption>
+      <figcaption>The pinned city on both pathways, with the thirty-city mean under SSP5-8.5 for comparison.</figcaption>
     </figure>
   </section>
 
   <section>
-    <h2>And the models do not agree on how much</h2>
-    <p>The direction is settled. The size is not. For the same city and the same pathway, the four models land in a wide band, and that band is the honest uncertainty.</p>
+    <h2>And how sure are we?</h2>
+    <p>The bars at the end of the story came from here. For the same city and the same pathway, the four models land in a wide band, and that band is the honest uncertainty. The direction is settled. The size is not.</p>
     <figure>
       <div id="chart-models" class="chart"></div>
       <div class="legend" id="legend-models"></div>
@@ -142,15 +134,27 @@
 
   <section class="takeaway">
     <h2>Takeaway</h2>
-    <p>A global average is a budget, not a forecast for a place. The same 5 degrees of global warming is 3 degrees in one city and 7 in another, and the spread between models is almost as wide as the spread between pathways. If you want to know what warming means for somewhere, you have to ask about somewhere.</p>
+    <p>Climate targets are set as one global number, but no one lives in the global average. Among these thirty cities, the same high emissions future means about 3 degrees for Cape Town and 7.5 for Tehran, and cutting emissions spares one city 2.3 degrees and another 5.5. Land also warms faster than the ocean, so the warming where people live tends to run above the headline number. When you hear 1.5 or 2 degrees, the useful question is how much that means where you live.</p>
     <p class="takeaway-you" id="takeaway-you"></p>
+  </section>
+
+  <!-- VIDEO: paste the YouTube embed link (https://www.youtube.com/embed/VIDEO_ID) into src, then delete `hidden` -->
+  <section class="video" id="video" hidden>
+    <h2>Watch the two minute tour</h2>
+    <div class="video-frame"><iframe src="" title="Project demo video" loading="lazy" allowfullscreen></iframe></div>
+  </section>
+
+  <section class="data-note">
+    <h2>About the data</h2>
+    <p>Temperatures come from four CMIP6 climate models (CanESM5, GFDL-ESM4, IPSL-CM6A-LR and MRI-ESM2-0), taken at the model grid cell nearest each city and averaged across the four. Warming is each city's change from its own 1981 to 2010 average, which cancels most of each model's local error.</p>
+    <p>The temperatures at the top of the page and in the climate twin comparison do not get that correction. A grid cell is 100 to 300 km wide and can sit higher or lower than the city itself, so some readings are several degrees off: Tehran and Phoenix, for example, read cooler than they really are. Two of the four models, CanESM5 and IPSL-CM6A-LR, also run warmer than most, so the averages here lean toward the hot end of what climate models project.</p>
   </section>
 
   <section class="writeup" id="writeup">
     <h2>Project writeup</h2>
 
     <h3>What have you done so far?</h3>
-    <p>We pull monthly near surface air temperature from the CMIP6 archive on Google Cloud. For each of 30 cities in 24 countries we take the nearest model grid point and average the months into one value per year. Every value is then shown as warming against that city's own 1981 to 2010 average, so the whole page is about local warming rather than absolute temperature. That gives us 28,440 rows across four models and three scenarios, with no missing years. The page opens with a scroll driven story. One graphic stays fixed while six steps of text move past it, and the same thirty circles carry the whole argument. They begin as a single city, take on colour as the year runs to 2100, fly out to the city whose climate today matches that future, spread back across the map, then lift off it and line up as a ranked chart before splitting into both emissions pathways. Below the story the reader explores on their own. They can look up the present day twin for any of the thirty cities, drag the year from 1950 to 2100, switch between the two pathways, pin a city so the charts below follow it, and show or hide individual models. The page is live on GitHub Pages, works in light and dark mode, and falls back to a plain stacked layout on a phone or when the reader asks for reduced motion.</p>
+    <p>We pull monthly near surface air temperature from the CMIP6 archive on Google Cloud. For each of 30 cities in 24 countries we take the nearest model grid point and average the months into one value per year. Every value is then shown as warming against that city's own 1981 to 2010 average, so the whole page is about local warming rather than absolute temperature. That gives us 28,440 rows across four models and three scenarios, with no missing years. The page opens with a scroll driven story. One graphic stays fixed while seven steps of text move past it, and the same thirty circles carry the whole argument. They begin as a single city, take on colour as the year runs to 2100, fly out to the city whose climate today matches that future, spread back across the map, then lift off it and line up as a ranked chart, split into both emissions pathways, and finally stretch into bars showing where the four models disagree. Below the story the reader explores on their own. They can play or drag the year from 1950 to 2100, switch between the two pathways, pin a city so the charts below follow it, and show or hide individual models. The page is live on GitHub Pages, works in light and dark mode, and falls back to a plain stacked layout on a phone or when the reader asks for reduced motion.</p>
 
     <h3>What has been the hardest part, and what is still open?</h3>
     <p>The hardest part was making the interaction argue rather than decorate. Our first version let you click a city and update two charts, which was useful but showed nothing a well chosen static chart could not. The fix was to stop treating the charts as separate pictures. Because the same thirty circles persist from the map through the ranked chart and into the pathway comparison, the reader never loses track of their own city, and the transition itself carries the point that one global average is hiding thirty different outcomes. Three things are still open. The first is annotation. The charts currently explain themselves through step text and captions, and we would like short notes sitting directly on the marks without crowding them. The second is that we only have yearly averages, so we can show degrees but not the thing people actually feel, which is how many days a year a city is unbearably hot. Daily data exists in the same archive, but coverage is patchy and the download is slow, so it stayed a stretch goal rather than something the project depends on. The third is the size of our city pool. Thirty cities is enough to make the argument, but eight of them have no present day match at all, because their future is hotter than anywhere else on the map is now. A larger pool would give those eight an answer instead of a blank, and that blank is the most alarming result we have.</p>

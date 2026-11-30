@@ -20,9 +20,10 @@ function buildStage() {
   const pad = { t: 44, r: 92, b: 30, l: 104 };
   const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
   const max = d3.max(D.cities, c => c.end);
-  const x = d3.scaleLinear().domain([0, max]).nice().range([0, iw]);
+  // the axis reaches the hottest single model, so step 6's bars fit without a rescale
+  const x = d3.scaleLinear().domain([0, d3.max(D.cities, c => c.mhi)]).nice().range([0, iw]);
   const yb = d3.scaleBand(D.cities.map(c => c.city), [0, ih]).padding(0.3);
-  const color = ramp().domain([0, max]);
+  const color = warmColor();
 
   const gLand = svg.append("g").attr("class", "stage-land");
   gLand.selectAll("path").data(land.features).join("path")
@@ -88,7 +89,25 @@ function buildStage() {
       .html(`avoids <tspan class="note-strong">${(c.end - c.low).toFixed(1)}°</tspan>`);
   }
 
+  // step 6 notes: what the bars are, and the cities where the models agree least and most
+  const gNote6 = svg.append("g").attr("opacity", 0)
+    .attr("transform", `translate(${pad.l},${pad.t})`);
+  // a second line under the stage title says how to read the marks
+  gNote6.append("text").attr("class", "stage-title")
+    .attr("x", 10 - pad.l).attr("y", -4).text("Bar: range across the four models. Dot: their average.");
+  const bySpread = [...D.cities].sort((a, b) => d3.descending(a.mhi - a.mlo, b.mhi - b.mlo));
+  for (const c of [bySpread[0], bySpread.at(-1)])
+    gNote6.append("text").attr("class", "note halo")
+      .attr("x", x(c.mhi) + 8).attr("y", rowY(c)).attr("dy", "0.33em")
+      .html(`<tspan class="note-strong">${(c.mhi - c.mlo).toFixed(1)}°</tspan> apart`);
+
   const gLow = svg.append("g").attr("opacity", 0);
+  const gRange = svg.append("g").attr("opacity", 0);
+  const ranges = gRange.selectAll("line.model-range").data(D.cities, c => c.city).join("line")
+    .attr("class", "model-range");
+  const ticks = gRange.selectAll("line.model-tick")
+    .data(D.cities.flatMap(c => c.models.map(v => ({ c, v }))))
+    .join("line").attr("class", "model-tick");
   const gDots = svg.append("g");
   const gNames = svg.append("g").attr("opacity", 0);
 
@@ -109,7 +128,8 @@ function buildStage() {
     .attr("cx", c => pos.map(c)[0]).attr("cy", c => pos.map(c)[1])
     .attr("r", 6).attr("fill", c => color(c.end)).attr("opacity", 0)
     .on("mousemove", (ev, c) => showTip(ev,
-      `<b>${c.city}</b>, ${c.country}<br>warming <b>${c.end.toFixed(1)}°</b> by 2100`))
+      `<b>${c.city}</b>, ${c.country}<br>warming <b>${c.end.toFixed(1)}°</b> by 2100` +
+      `<br>models: ${c.mlo.toFixed(1)}° to ${c.mhi.toFixed(1)}°`))
     .on("mouseleave", hideTip);
 
   const names = gNames.selectAll("text").data(D.cities, c => c.city).join("text")
@@ -118,13 +138,14 @@ function buildStage() {
     .attr("x", pad.l - 10).attr("y", c => pad.t + yb(c.city) + yb.bandwidth() / 2)
     .text(c => c.city);
 
-  const title = svg.append("text").attr("class", "stage-title").attr("x", 10).attr("y", 24);
+  // high enough that step 4's "30-city average" note fits underneath it
+  const title = svg.append("text").attr("class", "stage-title").attr("x", 10).attr("y", 18);
   const bigYear = svg.append("text").attr("class", "stage-year")
     .attr("x", w - 10).attr("y", 34).attr("text-anchor", "end").attr("opacity", 0);
 
   S = { svg, w, h, proj, color, x, yb, pad, pos, lowX, max,
-        gLand, gAxis, gArc, ring, arc, twinDot, twinText, gLink, gLow, gDots, gNames, gNote4, gNote5,
-        links, lows, dots, names, title, bigYear };
+        gLand, gAxis, gArc, ring, arc, twinDot, twinText, gLink, gLow, gRange, gDots, gNames,
+        gNote4, gNote5, gNote6, links, lows, ranges, ticks, dots, names, title, bigYear };
 }
 
 function dur(ms) { return REDUCED ? 0 : ms; }
@@ -250,6 +271,29 @@ const STEPS = [
       S.gLink.transition().duration(dur(600)).attr("opacity", 1);
       S.gLow.transition().delay(dur(200)).duration(dur(600)).attr("opacity", 1);
     }
+  },
+  {   // 6  how sure are we: each average dot stretches into the range of the four models
+    title: () => "Where the four models land, SSP5-8.5, 2090 to 2100",
+    enter() {
+      for (const g of [S.gLand, S.gArc, S.bigYear, S.gLow, S.gLink])
+        g.transition().duration(dur(300)).attr("opacity", 0);
+      S.gAxis.transition().duration(dur(300)).attr("opacity", 1);
+      S.gNames.transition().duration(dur(300)).attr("opacity", 1);
+      S.dots.transition().duration(dur(500))
+        .attr("cx", c => S.pos.rank(c)[0]).attr("cy", c => S.pos.rank(c)[1])
+        .attr("r", c => isFocus(c) ? 8 : 5).attr("fill", c => S.color(c.end)).attr("opacity", 1);
+      // bars and ticks start collapsed on the dot, then open out to where each model lands
+      const y = c => S.pos.rank(c)[1], half = S.yb.bandwidth() / 2;
+      const mx = v => S.pad.l + S.x(v);
+      S.ranges.attr("y1", y).attr("y2", y)
+        .attr("x1", c => S.pos.rank(c)[0]).attr("x2", c => S.pos.rank(c)[0])
+        .transition().delay(dur(300)).duration(dur(900)).ease(d3.easeCubicOut)
+        .attr("x1", c => mx(c.mlo)).attr("x2", c => mx(c.mhi));
+      S.ticks.attr("y1", d => y(d.c) - half).attr("y2", d => y(d.c) + half)
+        .attr("x1", d => S.pos.rank(d.c)[0]).attr("x2", d => S.pos.rank(d.c)[0])
+        .transition().delay(dur(300)).duration(dur(900)).ease(d3.easeCubicOut)
+        .attr("x1", d => mx(d.v)).attr("x2", d => mx(d.v));
+    }
   }
 ];
 
@@ -263,6 +307,8 @@ function goTo(i) {
   // notes come in after the dots have settled, and leave at once
   S.gNote4.transition().delay(i === 4 ? dur(1300) : 0).duration(dur(400)).attr("opacity", i === 4 ? 1 : 0);
   S.gNote5.transition().delay(i === 5 ? dur(700) : 0).duration(dur(400)).attr("opacity", i === 5 ? 1 : 0);
+  S.gNote6.transition().delay(i === 6 ? dur(1200) : 0).duration(dur(400)).attr("opacity", i === 6 ? 1 : 0);
+  S.gRange.transition().duration(dur(i === 6 ? 200 : 300)).attr("opacity", i === 6 ? 1 : 0);
 }
 
 // rebuild the stage and replay the current step, e.g. after a resize or a new city
@@ -284,6 +330,7 @@ function fillCopy() {
   set(".js-future", `${f(c.future)} degrees`);
   set(".js-warm", f(c.end));
   set(".js-save", `${f(c.end - c.low)} degrees`);
+  set(".js-mrange", `${f(c.mlo)} to ${f(c.mhi)} degrees`);
 
   document.getElementById("twin-copy").innerHTML = !c.noMatch
     ? `<p>So here is another way to say it.</p>
@@ -362,8 +409,12 @@ function playHero() {
 }
 
 function initScrolly() {
+  const yrs = d3.range(2090, 2101);
   D.cities.forEach(c => {
-    c.low = d3.mean(d3.range(2090, 2101), y => D.mean.get(`${c.city}|ssp126|${y}`));
+    c.low = d3.mean(yrs, y => D.mean.get(`${c.city}|ssp126|${y}`));
+    // each model's own 2090 to 2100 average under SSP5-8.5, for step 6's range bars
+    c.models = MODELS.map(m => d3.mean(yrs, y => D.byModel.get(`${c.city}|${m}|ssp585|${y}`)));
+    [c.mlo, c.mhi] = d3.extent(c.models);
   });
 
   fillCopy();
