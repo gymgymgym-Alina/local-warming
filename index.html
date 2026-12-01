@@ -19,7 +19,7 @@
     <p class="hero-number"><span id="hero-val">18.6</span><span class="hero-deg">°C</span></p>
     <p class="hero-when" id="hero-when">today</p>
     <h1>The world warms by one number. Your city warms by another.</h1>
-    <p class="subtitle">Under the high emissions pathway, Cape Town ends the century about 3 degrees warmer. Tehran ends it about 7.5. Both are hidden inside one average.</p>
+    <p class="subtitle">Under the <span class="term" data-term="ssp585">high emissions pathway</span>, Cape Town ends the century about 3 degrees warmer. Tehran ends it about 7.5. Both are hidden inside one average.</p>
     <p class="hero-cue">Choose from thirty cities at the top, or scroll to start</p>
   </div>
 </header>
@@ -27,8 +27,8 @@
 <main>
 
   <section class="intro">
-    <p>Climate goals come as one number. The Paris Agreement aims to keep global warming well below 2 degrees, ideally 1.5, and every headline repeats it.</p>
-    <p>But nobody lives in the global average. In the same high emissions future, some of the thirty cities here warm by about 3 degrees and others by more than 7.</p>
+    <p>Climate goals come as one number. The Paris Agreement aims to keep global warming well below <span class="term" data-term="paris">2 degrees, ideally 1.5</span>, and every headline repeats it.</p>
+    <p>But nobody lives in the global average. In the same <span class="term" data-term="ssp585">high emissions future</span>, some of the thirty cities here <span class="term" data-term="warming">warm</span> by about 3 degrees and others by more than 7.</p>
     <p>So the question that matters is not how much the world warms. It is how much your city does, and how much of that cutting emissions would spare it.</p>
   </section>
 
@@ -79,13 +79,13 @@
       </div></div>
 
       <div class="step" data-step="5"><div class="step-inner">
-        <p>Now add the low emissions pathway in blue.</p>
+        <p>Now add the <span class="term" data-term="ssp126">low emissions pathway</span> in blue.</p>
         <p>The gap between each pair of dots is what cutting emissions buys that particular city. Riyadh avoids 5.5 degrees. Cape Town avoids 2.3.</p>
         <p>Every city gains. No two cities gain the same amount. <span class="js-city">San Diego</span> avoids <b class="js-save">3.0 degrees</b>.</p>
       </div></div>
 
       <div class="step" data-step="6"><div class="step-inner">
-        <p>One last thing. Each dot is the average of four climate models, and they do not agree.</p>
+        <p>One last thing. Each dot is the average of four <span class="term" data-term="model">climate models</span>, and they do not agree.</p>
         <p>The bars show the range across the four. For <span class="js-city">San Diego</span> the models land anywhere from <b class="js-mrange">3.6 to 5.6 degrees</b>. One model, CanESM5, runs hottest for 23 of the 30 cities.</p>
         <p>For a typical city, the models disagree by almost as much as the two pathways differ. What none of them disagree on is the direction. Every bar sits well above zero.</p>
       </div></div>
@@ -94,7 +94,7 @@
 
   <section>
     <h2>Now explore it yourself</h2>
-    <p>Press play to run the clock from 1950 to 2100, or drag the year yourself. Switch the pathway and watch which places pull away from the pack first. Click any city to make it yours, and the charts below will follow it.</p>
+    <p>Press play to run the clock from 1950 to 2100, or drag the year yourself. Switch the <span class="term" data-term="ssp">pathway</span> and watch which places pull away from the pack first. Click any city to make it yours, and the charts below will follow it.</p>
     <figure>
       <div class="controls">
         <button type="button" id="play" class="btn btn-play" aria-label="Play years 1950 to 2100">&#9654; Play</button>
@@ -103,8 +103,9 @@
           <output id="year-out">2095</output>
         </label>
         <fieldset>
-          <label><input type="radio" name="scen" value="ssp126"> SSP1-2.6</label>
-          <label><input type="radio" name="scen" value="ssp585" checked> SSP5-8.5</label>
+          <legend class="sr-only">Emissions pathway</legend>
+          <label><input type="radio" name="scen" value="ssp126"> Low emissions <span class="code">SSP1-2.6</span></label>
+          <label><input type="radio" name="scen" value="ssp585" checked> High emissions <span class="code">SSP5-8.5</span></label>
         </fieldset>
       </div>
       <div id="chart-map" class="chart"></div>
@@ -118,7 +119,7 @@
     <p>The same city on both pathways, year by year. The gap that opens up by the end of the century is what cutting emissions buys this one place.</p>
     <figure>
       <div id="chart-city" class="chart"></div>
-      <figcaption>The pinned city on both pathways, with the thirty-city mean under SSP5-8.5 for comparison.</figcaption>
+      <figcaption>The pinned city on both pathways, with the thirty-city mean under high emissions (SSP5-8.5) for comparison.</figcaption>
     </figure>
   </section>
 
@@ -128,7 +129,7 @@
     <figure>
       <div id="chart-models" class="chart"></div>
       <div class="legend" id="legend-models"></div>
-      <figcaption>The pinned city under SSP5-8.5, one line per model. Click a model below to show or hide it. The scale stays fixed so the comparison does not move.</figcaption>
+      <figcaption>The pinned city under high emissions (SSP5-8.5), one line per model. Click a model below to show or hide it. The scale stays fixed so the comparison does not move.</figcaption>
     </figure>
   </section>
 
@@ -144,9 +145,48 @@
     <div class="video-frame"><iframe src="" title="Project demo video" loading="lazy" allowfullscreen></iframe></div>
   </section>
 
+  <section class="glossary" id="glossary">
+    <h2>The words on this page</h2>
+    <p>Hover over or tap any word with a dotted underline to see what it means. Here they all are.</p>
+
+    <div class="pathway-cards">
+      <div class="pathway-card is-low">
+        <p class="pathway-name" id="term-ssp126"><span class="swatch"></span>Low emissions <span class="code">SSP1-2.6</span></p>
+        <p id="def-ssp126">The world quickly switches to clean energy. By 2100 the planet is about <b>1.8 degrees</b> warmer than in the 1800s. Shown in blue.</p>
+      </div>
+      <div class="pathway-card is-high">
+        <p class="pathway-name" id="term-ssp585"><span class="swatch"></span>High emissions <span class="code">SSP5-8.5</span></p>
+        <p id="def-ssp585">The world keeps burning more fossil fuels. By 2100 the planet is about <b>4.4 degrees</b> warmer than in the 1800s. This is close to a worst case. Shown in orange.</p>
+      </div>
+    </div>
+
+    <dl class="terms">
+      <dt id="term-ssp">Pathway (SSP)</dt>
+      <dd id="def-ssp">A possible future for how much greenhouse gas the world releases. Scientists call these SSPs. This page compares two: low emissions and high emissions.</dd>
+
+      <dt id="term-warming">Warming</dt>
+      <dd id="def-warming">How much hotter a city is than it was in 1981 to 2010, averaged over the whole year. +4° does not mean every day is 4 degrees hotter.</dd>
+
+      <dt id="term-paris">1.5 and 2 degrees (Paris goals)</dt>
+      <dd id="def-paris">The global warming limits in the Paris climate agreement, counted from the 1800s. The world has already warmed more than 1 degree since then.</dd>
+
+      <dt id="term-model">Climate model</dt>
+      <dd id="def-model">A computer program that simulates Earth’s climate to predict how it will change. We use four. They disagree on how much a city warms, but all agree it warms.</dd>
+
+      <dt id="term-cmip6">CMIP6</dt>
+      <dd id="def-cmip6">The shared collection of climate model results that scientists around the world use. Our four models come from it.</dd>
+
+      <dt id="term-grid">Grid cell</dt>
+      <dd id="def-grid">Climate models divide the world into squares about 100 to 300 km wide. We use the square closest to each city, so it can read warmer or cooler than the city itself.</dd>
+
+      <dt id="term-twin">Climate twin</dt>
+      <dd id="def-twin">The city whose temperature today is closest to what your city’s will be in 2100 under high emissions.</dd>
+    </dl>
+  </section>
+
   <section class="data-note">
     <h2>About the data</h2>
-    <p>Temperatures come from four CMIP6 climate models (CanESM5, GFDL-ESM4, IPSL-CM6A-LR and MRI-ESM2-0), taken at the model grid cell nearest each city and averaged across the four. Warming is each city's change from its own 1981 to 2010 average, which cancels most of each model's local error.</p>
+    <p>Temperatures come from four <span class="term" data-term="cmip6">CMIP6</span> climate models (CanESM5, GFDL-ESM4, IPSL-CM6A-LR and MRI-ESM2-0), taken at the model <span class="term" data-term="grid">grid cell</span> nearest each city and averaged across the four. Warming is each city's change from its own 1981 to 2010 average, which cancels most of each model's local error.</p>
     <p>The temperatures at the top of the page and in the climate twin comparison do not get that correction. A grid cell is 100 to 300 km wide and can sit higher or lower than the city itself, so some readings are several degrees off: Tehran and Phoenix, for example, read cooler than they really are. Two of the four models, CanESM5 and IPSL-CM6A-LR, also run warmer than most, so the averages here lean toward the hot end of what climate models project.</p>
   </section>
 
@@ -171,6 +211,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="main.js"></script>
+<script src="terms.js"></script>
 <script src="guess.js"></script>
 <script src="scrolly.js"></script>
 </body>

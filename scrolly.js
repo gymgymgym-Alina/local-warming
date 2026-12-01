@@ -239,7 +239,7 @@ const STEPS = [
     }
   },
   {   // 4  line them up
-    title: () => "Warming by 2090 to 2100, SSP5-8.5",
+    title: () => "Warming by 2090 to 2100, high emissions",
     enter() {
       S.gArc.transition().duration(dur(300)).attr("opacity", 0);
       S.bigYear.transition().duration(dur(300)).attr("opacity", 0);
@@ -255,7 +255,7 @@ const STEPS = [
     }
   },
   {   // 5  what cutting emissions buys
-    title: () => "Both pathways, by 2090 to 2100",
+    title: () => "Low and high emissions, by 2090 to 2100",
     enter() {
       S.gLand.transition().duration(dur(300)).attr("opacity", 0);
       S.gArc.transition().duration(dur(300)).attr("opacity", 0);
@@ -273,7 +273,7 @@ const STEPS = [
     }
   },
   {   // 6  how sure are we: each average dot stretches into the range of the four models
-    title: () => "Where the four models land, SSP5-8.5, 2090 to 2100",
+    title: () => "Where the four models land, high emissions, 2090 to 2100",
     enter() {
       for (const g of [S.gLand, S.gArc, S.bigYear, S.gLow, S.gLink])
         g.transition().duration(dur(300)).attr("opacity", 0);
@@ -334,11 +334,11 @@ function fillCopy() {
 
   document.getElementById("twin-copy").innerHTML = !c.noMatch
     ? `<p>So here is another way to say it.</p>
-       <p>By 2100, ${c.city} will have roughly the climate that <b>${t.city}</b> has today.</p>`
+       <p>By 2100, ${c.city} will have roughly the <span class="term" data-term="twin">climate</span> that <b>${t.city}</b> has today.</p>`
     : c.hotter
-      ? `<p>So here is another way to say it. Except that for ${c.city}, there isn't one.</p>
+      ? `<p>So here is another way to say it. Except that for ${c.city}, there isn't a <span class="term" data-term="twin">climate twin</span>.</p>
          <p>By 2100 it will be <b>hotter than any city on this map is today</b>. The closest, ${t.city}, is still ${f(c.twinErr)} degrees cooler.</p>`
-      : `<p>So here is another way to say it. Except that for ${c.city}, there isn't a good one.</p>
+      : `<p>So here is another way to say it. Except that for ${c.city}, there isn't a good <span class="term" data-term="twin">climate twin</span>.</p>
          <p>By 2100 it will have <b>a climate no city on this map has today</b>. The nearest, ${t.city}, is ${f(c.twinErr)} degrees off.</p>`;
 
   const rank = D.cities.indexOf(c) + 1;

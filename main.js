@@ -479,7 +479,7 @@ function draw() {
     { name: state.city, color: seriesColor(1), values: cityLo, label: false },
     { name: "30-city mean", color: css("--muted"), dash: "4 3", values: meanHi }
   ], {
-    yLabel: `${state.city}, both pathways`,
+    yLabel: `${state.city}, low and high emissions`,
     annotate: c => {
       const hi = endAvg(cityHi), lo = endAvg(cityLo);
       gapBracket(c, hi, lo, ["low emissions", `saves ${(hi - lo).toFixed(1)}°`]);
@@ -493,7 +493,7 @@ function draw() {
   const shown = allModels.filter(s => state.models.has(s.name));
 
   lineChart("#chart-models", 320, shown, {
-    yLabel: `${state.city}, SSP5-8.5, by model`, yDomain: span,
+    yLabel: `${state.city}, high emissions, by model`, yDomain: span,
     annotate: c => {
       if (shown.length < 2) return;
       const ends = shown.map(s => ({ s, v: endAvg(s.values) })).sort((a, b) => a.v - b.v);
