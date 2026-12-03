@@ -620,3 +620,10 @@ footer {
 .terms dt { font: 700 0.95rem var(--sans); color: var(--ink); margin-top: 0.9rem; scroll-margin-top: 1rem; }
 .terms dd { margin: 0.15rem 0 0; font-size: 0.95rem; color: var(--ink-2); }
 @media (max-width: 640px) { .pathway-cards { grid-template-columns: 1fr; } }
+
+.video-fallback {
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  color: var(--ink-2);
+  margin: 0.6rem 0 0;
+}
