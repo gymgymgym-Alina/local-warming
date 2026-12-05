@@ -1,136 +1,332 @@
+/* ---------- tokens: a dark kitchen: black enamel, a lit oven, cream paper ---------- */
+
 :root {
-  --surface: #fcfcfb;
-  --plane: #f9f9f7;
-  --ink: #0b0b0b;
-  --ink-2: #52514e;
-  --muted: #898781;
-  --grid: #e1e0d9;
-  --axis: #c3c2b7;
-  --ring: rgba(11,11,11,0.10);
+  color-scheme: dark;
+  --surface: #221d18;
+  --plane: #15120f;
+  --ink: #f3ece2;
+  --ink-2: #cbbfae;
+  --muted: #93877a;
+  --grid: #332c25;
+  --axis: #453c33;
+  --ring: rgba(255, 240, 220, 0.11);
 
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
-  --series-3: #1baf7a;
-  --series-4: #eda100;
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --series-4: #c98500;
 
-  --ramp-0: #fde3d5;
-  --ramp-1: #f8a983;
-  --ramp-2: #eb6834;
-  --ramp-3: #a84119;
-  --ramp-4: #6b280f;
+  --ramp-0: #3d1a0c;
+  --ramp-1: #80351a;
+  --ramp-2: #cf5524;
+  --ramp-3: #f2875a;
+  --ramp-4: #fbc7ae;
 
-  --measure: 34rem;
-  --wide: 46rem;
+  --cloth: #a8321d;
+
+  --measure: 36rem;
   --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Shrikhand", "Fraunces", Georgia, serif;
+  --serif: "Fraunces", Georgia, "Iowan Old Style", serif;
+  --led: "Share Tech Mono", ui-monospace, Menlo, monospace;
+  --hand: "Caveat", "Bradley Hand", cursive;
+  /* the pen the notes are written in, and the digits of an alarm clock */
+  --pen: "Kalam", "Caveat", "Bradley Hand", cursive;
+  --clock: "DSEG7 Classic", "Share Tech Mono", ui-monospace, monospace;
+
+  /* the oven: black enamel */
+  --enamel: #1d1a17;
+  --enamel-hi: #2a2622;
+  --enamel-lo: #12100e;
+  --chrome-hi: #d8d4ce;
+  --chrome-lo: #5a554f;
+  --glass: #15120f;
+  --display-bg: #0b0806;
+  --display-ink: #ff8a3d;
+  --lamp: 0.35;
+  /* the four climate models: Okabe-Ito, safe for colour-blind readers */
+  --model-1: #56b4e9;
+  --model-2: #e69f00;
+  --model-3: #009e73;
+  --model-4: #cc79a7;
+  --paper: #efe5d2;
+  --fridge-hi: #343a3f;
+  --fridge-lo: #24292d;
+  --fridge-in-hi: #24303a;
+  --fridge-in-lo: #161d23;
+  --fridge-glow: rgba(170, 215, 255, 0.22);
+  --shelf: rgba(120, 170, 205, 0.55);
+  --ice: #66c8f0;
+  --note: #ebe2cf;
+  --check: rgba(205, 70, 45, 0.14);
+  --cloth-base: #1c1714;
+  --window: #0f0b08;
+  --window-frame: #050403;
+  --window-land: #352c24;
+
+  --panel-h: 70px;
+  --handle-h: 26px;
+  --rim: 12px;
+  --heat: 0;
+  --progress: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface: #1a1a19;
-    --plane: #0d0d0d;
-    --ink: #f0efec;
-    --ink-2: #c3c2b7;
-    --muted: #898781;
-    --grid: #2c2c2a;
-    --axis: #383835;
-    --ring: rgba(255,255,255,0.10);
-
-    --series-1: #3987e5;
-    --series-2: #d95926;
-    --series-3: #199e70;
-    --series-4: #c98500;
-
-    --ramp-0: #3d1a0c;
-    --ramp-1: #80351a;
-    --ramp-2: #cf5524;
-    --ramp-3: #f2875a;
-    --ramp-4: #fbc7ae;
-  }
-}
 
 * { box-sizing: border-box; }
 
+html, body { height: 100%; }
+
 body {
   margin: 0;
-  background: var(--plane);
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--enamel-hi), var(--enamel) 30%, var(--enamel-lo));
   color: var(--ink);
-  font: 17px/1.5 Georgia, "Iowan Old Style", serif;
+  font: 17px/1.55 var(--serif);
+  font-optical-sizing: auto;
 }
 
-h1, h2, .subtitle, .controls, figcaption, .legend, .tip, .axis text, .mark-label {
+h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: 0.005em; }
+h2 { font-size: clamp(1.55rem, 2.8vw, 2rem); line-height: 1.15; margin: 0 0 0.7rem; }
+.led { font-family: var(--led); }
+p { margin: 0 0 0.9rem; }
+figcaption, .controls, .legend, .tip, .axis text, .mark-label { font-family: var(--sans); }
+
+.hand { font-family: var(--hand); font-weight: 700; }
+.kicker { font-size: 1.45rem; line-height: 1; color: var(--series-2); margin: 0 0 0.35rem; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- the oven: control panel, handle, window ---------- */
+
+.oven-panel {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--panel-h);
+  display: flex; align-items: center; gap: 1.1rem;
+  padding: 0 1.1rem;
+  background: linear-gradient(180deg, var(--enamel-hi), var(--enamel));
+  border-bottom: 1px solid color-mix(in srgb, var(--enamel-lo) 70%, #000 8%);
+  box-shadow: 0 2px 0 var(--enamel-hi) inset;
+  z-index: 20;
   font-family: var(--sans);
 }
-
-.hook {
-  max-width: var(--measure);
+/* the clock display: dark glass, glowing orange characters */
+.oven-display {
+  flex: 1; min-width: 0; max-width: 30rem;
+  display: flex; align-items: baseline; gap: 0.9rem;
   margin: 0 auto;
-  padding: 3rem 1.25rem 1rem;
+  background: var(--display-bg);
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.7), 0 1px 0 var(--enamel-hi);
+  color: var(--display-ink);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--display-ink) 70%, transparent);
+  overflow: hidden;
+}
+.led-count { font-size: 1.35rem; letter-spacing: 0.06em; }
+.led-label {
+  font-size: 1.05rem; letter-spacing: 0.08em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  opacity: 0.92;
 }
 
-.hook h1 {
-  font-size: 2.4rem;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  margin: 0 0 0.9rem;
+.dial-wrap { position: relative; display: flex; align-items: center; gap: 0.35rem; }
+.dial-btn {
+  width: 30px; height: 30px; border-radius: 50%;
+  font: 600 1.2rem/1 var(--sans); color: var(--ink-2);
+  background: linear-gradient(180deg, var(--enamel-hi), var(--enamel-lo));
+  border: 1px solid color-mix(in srgb, var(--enamel-lo) 60%, #000 15%);
+  cursor: pointer; padding: 0 0 2px;
+}
+.dial-btn:hover:not(:disabled) { color: var(--ink); }
+.dial-btn:disabled { opacity: 0.35; cursor: default; }
+.dial-btn:focus-visible { outline: 2px solid var(--series-2); outline-offset: 2px; }
+
+/* the knob: ticks around it, a chrome cap that turns to point at the current slide */
+.dial {
+  --angle: -135deg;
+  position: relative; width: 58px; height: 58px; flex: none;
+  cursor: grab; touch-action: none; border-radius: 50%;
+  outline: none;
+}
+.dial.is-turning { cursor: grabbing; }
+.dial:focus-visible .dial-cap { box-shadow: 0 0 0 3px var(--series-2), 0 4px 8px -2px rgba(0,0,0,0.5); }
+.dial-ticks { position: absolute; inset: -9px; width: calc(100% + 18px); height: calc(100% + 18px); overflow: visible; }
+.dial-tick { stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; transition: stroke 0.3s; }
+.dial-tick.is-on { stroke: var(--series-2); }
+.dial-cap {
+  position: absolute; inset: 5px; border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 28%, var(--chrome-hi), transparent 55%),
+    conic-gradient(from 200deg, var(--chrome-lo), var(--chrome-hi), var(--chrome-lo), var(--chrome-hi), var(--chrome-lo));
+  box-shadow: 0 4px 8px -2px rgba(0,0,0,0.5), inset 0 -2px 3px rgba(0,0,0,0.25);
+  transform: rotate(var(--angle));
+  transition: transform 0.55s cubic-bezier(.3,1.5,.5,1);
+}
+.dial.is-turning .dial-cap { transition: transform 0.12s ease-out; }
+/* the grip bar across the knob, with the pointer at its tip */
+.dial-cap::before {
+  content: ""; position: absolute; left: 50%; top: 6%; bottom: 6%; width: 26%;
+  margin-left: -13%; border-radius: 6px;
+  background: linear-gradient(90deg, var(--chrome-lo), var(--chrome-hi) 45%, var(--chrome-lo));
+  box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+}
+.dial-pointer {
+  position: absolute; left: 50%; top: 9%; width: 4px; height: 26%;
+  margin-left: -2px; border-radius: 2px; background: var(--series-2);
+}
+.dial-hint {
+  position: absolute; right: 4px; top: calc(100% + 8px);
+  font-size: 1.35rem; color: var(--series-2); white-space: nowrap;
+  opacity: 0; transition: opacity 0.4s; pointer-events: none;
+}
+body[data-slide="cover"] .dial-hint { opacity: 1; animation: nudge 1.2s ease-in-out 2.5s 3; }
+
+.bar-pick { display: flex; align-items: center; gap: 0.5rem; font: 0.85rem var(--sans); color: var(--ink-2); }
+.bar-pick-label { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.68rem; }
+body[data-slide="cover"] .bar-pick { visibility: hidden; }
+
+/* the door handle: a chrome bar on two posts */
+/* deck.js sets --hx and --hw so the handle sits centred over the current slide's window */
+.oven-handle {
+  --hx: 50vw; --hw: min(56vw, 40rem);
+  position: fixed; left: 0; right: 0; top: var(--panel-h); height: var(--handle-h);
+  z-index: 19; pointer-events: none;
+}
+.oven-handle i {
+  position: absolute; top: calc(50% - 4.5px);
+  left: calc(var(--hx) - var(--hw) / 2); width: var(--hw);
+  display: block; height: 9px; border-radius: 9px;
+  background: linear-gradient(180deg, var(--chrome-hi), var(--chrome-lo) 70%, color-mix(in srgb, var(--chrome-lo) 70%, #000));
+  box-shadow: 0 3px 5px -1px rgba(0,0,0,0.35);
+}
+.oven-handle i::before, .oven-handle i::after {
+  content: ""; position: absolute; top: -6px; width: 10px; height: 8px; border-radius: 2px 2px 0 0;
+  background: linear-gradient(180deg, var(--chrome-lo), var(--chrome-hi));
+}
+.oven-handle i::before { left: 8%; }
+.oven-handle i::after { right: 8%; }
+
+/* the window: rounded glass in a thick enamel door, lit warmer the further in you are */
+.deck {
+  position: fixed;
+  left: var(--rim); right: var(--rim); bottom: var(--rim);
+  top: calc(var(--panel-h) + var(--handle-h));
+  overflow: hidden;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 60% at 50% 115%, color-mix(in srgb, var(--ramp-2) calc(var(--progress) * 28%), transparent), transparent 70%),
+    var(--glass);
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--enamel-lo) 80%, #000 6%),
+    0 0 0 7px color-mix(in srgb, var(--chrome-lo) 60%, transparent),
+    inset 0 10px 28px -12px rgba(0,0,0,0.45),
+    inset 0 0 0 1px rgba(0,0,0,0.08);
+  transition: background 0.6s;
+}
+/* a faint reflection across the glass */
+.deck::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 6;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 18%, rgba(255,255,255,0.07) 26%, transparent 34%, transparent 62%, rgba(255,255,255,0.05) 68%, transparent 74%);
 }
 
-.subtitle { font-size: 1.1rem; color: var(--ink-2); margin: 0; }
-
-section {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 1.25rem 1.25rem;
+/* the heating element along the bottom of the window is the progress bar */
+.heating {
+  position: absolute; left: 22px; right: 22px; bottom: 9px; height: 5px;
+  border-radius: 5px; z-index: 7; pointer-events: none;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.heating i {
+  display: block; height: 100%; width: 0; border-radius: inherit;
+  background: linear-gradient(90deg, var(--ramp-1), var(--ramp-2) 50%, #ff5a1f);
+  box-shadow: 0 0 10px 2px color-mix(in srgb, #ff6a2a 55%, transparent), 0 0 24px 6px color-mix(in srgb, #ff6a2a 25%, transparent);
+  transition: width 0.5s ease;
 }
 
-section h2 { font-size: 1.5rem; letter-spacing: -0.01em; margin: 0 0 0.6rem; }
-section p { margin: 0 0 0.9rem; }
-main { padding-bottom: 3rem; }
+.slide {
+  position: absolute; inset: 0;
+  overflow-y: auto; overflow-x: hidden;
+  display: flex; flex-direction: column;
+  padding-bottom: 18px;
+  opacity: 0; visibility: hidden;
+  transform: translateX(48px);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(.2,.7,.2,1), visibility 0s 0.55s;
+}
+.slide.is-before { transform: translateX(-48px); }
+.slide.is-current {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(.2,.7,.2,1);
+}
+
+.slide-inner {
+  width: 100%; max-width: var(--measure);
+  margin: auto;
+  padding: 1.5rem 1.25rem 1.5rem;
+}
+.slide-inner.wide { max-width: 52rem; }
+
+/* ---------- shared pieces ---------- */
 
 figure {
-  margin: 1rem 0;
+  margin: 1rem 0 0;
   background: var(--surface);
   border: 1px solid var(--ring);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 1rem 1rem 0.85rem;
 }
-
 .chart { width: 100%; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+figcaption { font-size: 0.8rem; color: var(--ink-2); margin-top: 0.7rem; line-height: 1.45; }
 
-figcaption {
-  font-size: 0.82rem;
-  color: var(--ink-2);
-  margin-top: 0.7rem;
-  line-height: 1.45;
+.btn {
+  font: 600 0.92rem var(--sans);
+  color: var(--surface); background: var(--ink);
+  border: 0; border-radius: 999px;
+  padding: 0.55rem 1.15rem;
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.35; cursor: default; }
+.btn:focus-visible { outline: 2px solid var(--series-2); outline-offset: 3px; }
+.btn-link {
+  font: 0.85rem var(--sans); color: var(--ink-2);
+  background: none; border: 0; padding: 0;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 1.5rem;
-  align-items: center;
-  margin: 0 0 0.9rem;
-  font-size: 0.86rem;
-  color: var(--ink-2);
+/* a recipe card: paper, a red-checked tab of tablecloth along the top */
+.recipe-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--ring);
+  border-radius: 12px;
+  padding: 2rem 1.75rem 1.4rem;
+  box-shadow: 0 10px 30px -18px rgba(60, 30, 10, 0.45);
+  overflow: hidden;
+}
+.recipe-card::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px;
+  background: var(--gingham);
+}
+:root {
+  --gingham:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--cloth) 55%, transparent) 0 10px, transparent 10px 20px),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--cloth) 55%, transparent) 0 10px, transparent 10px 20px),
+    color-mix(in srgb, var(--cloth) 12%, var(--surface));
 }
 
-.controls label { display: flex; align-items: center; gap: 0.45rem; }
-.controls input[type="range"] { width: 190px; accent-color: var(--series-2); }
-.controls input[type="radio"] { accent-color: var(--series-2); }
-.controls output { min-width: 4ch; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
-.controls fieldset { border: 0; margin: 0; padding: 0; display: flex; gap: 1rem; align-items: center; }
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.1rem;
-  font-size: 0.8rem;
-  color: var(--ink-2);
-  margin: 0.6rem 0 0;
+/* the doneness key: five swatches with their kitchen names */
+.doneness {
+  display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem;
+  font: 0.78rem var(--sans); color: var(--ink-2);
+  margin: 0.8rem 0 0;
 }
+.doneness span { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+.doneness i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--muted); display: inline-block; }
+.doneness b { color: var(--ink); font-weight: 600; }
 
-.legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
-.legend i { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+/* ---------- chart marks ---------- */
 
 .axis text { font-size: 12.5px; fill: var(--muted); }
 .axis .domain { stroke: var(--axis); }
@@ -139,11 +335,12 @@ figcaption {
 .grid .domain { stroke: none; }
 
 .mark-label { font-size: 12.5px; fill: var(--ink-2); }
+.mark-label.is-focus { font-weight: 700; fill: var(--ink); }
 .note { font-size: 12.5px; fill: var(--ink); font-family: var(--sans); }
 .note-line { stroke: var(--ink); stroke-width: 1; fill: none; }
 .note-strong { font-weight: 700; }
 .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
-.scrolly .halo { stroke: var(--plane); }
+.slide-story .halo { stroke: var(--plane); }
 .split-line { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
 .split-label { font-family: var(--sans); font-size: 11.5px; fill: var(--muted); letter-spacing: 0.04em; }
 .spread-band { fill: var(--ink); opacity: 0.14; }
@@ -159,365 +356,41 @@ figcaption {
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--ring);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 0.45rem 0.6rem;
   font-size: 0.86rem;
   line-height: 1.35;
   box-shadow: 0 2px 10px rgba(0,0,0,0.12);
   opacity: 0;
   transition: opacity 0.1s;
-  z-index: 10;
+  z-index: 40;
 }
-
 .tip.on { opacity: 1; }
 .tip b { font-variant-numeric: tabular-nums; }
 
-.takeaway { border-top: 2px solid var(--ink); padding-top: 1.25rem; margin-top: 1rem; }
-
-footer {
-  max-width: var(--measure);
-  margin: 2rem auto 0;
-  padding: 1.25rem 1.25rem 0;
-  border-top: 1px solid var(--ring);
-  font-size: 0.82rem;
-  color: var(--ink-2);
+.legend {
+  display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem;
+  font-size: 0.8rem; color: var(--ink-2);
+  margin: 0.6rem 0 0;
 }
-
-@media (min-width: 1150px) {
-  figure { width: var(--wide); margin-left: calc((var(--measure) - var(--wide)) / 2); }
-}
-
-.writeup {
-  border-top: 1px solid var(--ring);
-  margin-top: 2rem;
-  padding-top: 1.25rem;
-}
-
-.writeup h2 {
-  font-size: 1.1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-2);
-  font-family: var(--sans);
-}
-
-.writeup h3 {
-  font-family: var(--sans);
-  font-size: 1rem;
-  margin: 1.1rem 0 0.4rem;
-  color: var(--ink);
-}
-
-.writeup p {
-  font-size: 0.95rem;
-  color: var(--ink-2);
-}
-
+.legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.legend i { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
 .legend .toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font: inherit;
-  color: var(--ink-2);
-  background: none;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  padding: 0.2rem 0.6rem 0.2rem 0.45rem;
-  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  font: inherit; color: var(--ink-2);
+  background: none; border: 1px solid transparent; border-radius: 999px;
+  padding: 0.2rem 0.6rem 0.2rem 0.45rem; cursor: pointer;
 }
-
 .legend .toggle:hover { border-color: var(--ring); }
 .legend .toggle.is-off { color: var(--muted); }
 .legend .toggle.is-off i { opacity: 0.55; }
 
-.twin { padding-bottom: 1.1rem; }
-
-.twin-line {
-  font-family: var(--sans);
-  font-size: 1.35rem;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  margin: 0.4rem 0 0.2rem;
-}
-
-.twin-line b { font-weight: 700; }
-
-.twin-detail {
-  font-family: var(--sans);
-  font-size: 0.86rem;
-  color: var(--ink-2);
-  margin: 0.6rem 0 0;
-}
-
-.twin select {
-  font: inherit;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--ring);
-  border-radius: 5px;
-  padding: 0.25rem 0.4rem;
-}
-
-.twin-arc {
-  fill: none;
-  stroke-width: 2;
-  stroke-dasharray: 5 4;
-  stroke-linecap: round;
-}
-
+.twin-arc { fill: none; stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: round; }
 .twin-dot { stroke: var(--surface); stroke-width: 2.5; }
+.twin-label { font-family: var(--sans); font-size: 12px; font-weight: 600; }
 
-.twin-label {
-  font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.scrolly {
-  max-width: 76rem;
-  margin: 1rem auto 4rem;
-  padding: 0 1.25rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 0 3rem;
-  align-items: start;
-}
-
-.scrolly-graphic {
-  grid-column: 2;
-  grid-row: 1;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  display: flex;
-  align-items: center;
-}
-
-.scrolly-graphic .chart { width: 100%; }
-
-.scrolly-steps { grid-column: 1; grid-row: 1; }
-
-.step {
-  min-height: 86vh;
-  display: flex;
-  align-items: center;
-}
-
-.step:last-child { min-height: 70vh; }
-
-.step-inner {
-  background: var(--surface);
-  border: 1px solid var(--ring);
-  border-radius: 8px;
-  padding: 1.1rem 1.25rem;
-  opacity: 0.45;
-  transition: opacity 0.3s;
-}
-
-.step.is-active .step-inner { opacity: 1; }
-.step-inner p { margin: 0 0 0.7rem; font-size: 1.02rem; }
-.step-inner p:last-child { margin-bottom: 0; }
-.step-inner b { font-weight: 600; }
-
-.stage-title {
-  font-family: var(--sans);
-  font-size: 14px;
-  fill: var(--ink-2);
-}
-
-.stage-year {
-  font-family: var(--sans);
-  font-size: 22px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  fill: var(--ink);
-}
-
-.stage-land .land { transition: none; }
-
-@media (max-width: 900px) {
-  .scrolly {
-    display: block;
-    padding: 0 1rem;
-  }
-  .scrolly-graphic {
-    position: sticky;
-    height: 52vh;
-    top: 0;
-    background: var(--plane);
-    z-index: 2;
-    padding: 0.5rem 0;
-  }
-  .scrolly-steps { }
-  .step { min-height: 72vh; }
-  .step-inner { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .step-inner { opacity: 1; transition: none; }
-}
-
-.hero {
-  position: relative;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-}
-
-.hero-wash {
-  position: absolute;
-  inset: 0;
-  background: var(--plane);
-  transition: none;
-}
-
-.hero-inner {
-  position: relative;
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 3rem 1.25rem;
-}
-
-.hero-kicker {
-  font-family: var(--sans);
-  font-size: 0.85rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-  margin: 0 0 0.4rem;
-}
-
-.hero-number {
-  font-family: var(--sans);
-  font-size: clamp(4rem, 15vw, 8.5rem);
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  margin: 0;
-}
-
-.hero-deg {
-  font-size: 0.32em;
-  font-weight: 600;
-  letter-spacing: 0;
-  margin-left: 0.12em;
-  vertical-align: 0.9em;
-  color: var(--ink-2);
-}
-
-.hero-when {
-  font-family: var(--sans);
-  font-size: 1.05rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-2);
-  margin: 0.3rem 0 2.6rem;
-}
-
-.hero h1 {
-  font-size: clamp(1.7rem, 4.2vw, 2.4rem);
-  line-height: 1.14;
-  letter-spacing: -0.02em;
-  margin: 0 0 0.8rem;
-}
-
-.hero .subtitle { font-size: 1.05rem; color: var(--ink-2); margin: 0; }
-
-.hero-cue {
-  font-family: var(--sans);
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  margin: 3rem 0 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-cue { margin-top: 2rem; }
-}
-
-/* ---------- personal city + guess ---------- */
-
-.sr-only {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-}
-
-/* the hero city picker: a pill that reads as a button, inside the kicker sentence */
-.hero-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; }
-.kicker-pick { position: relative; display: inline-block; }
-.kicker-pick::after {
-  content: "";
-  position: absolute; right: 0.85em; top: 50%;
-  width: 0.42em; height: 0.42em;
-  border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
-  transform: translateY(-70%) rotate(45deg);
-  pointer-events: none;
-}
-.kicker-pick select {
-  appearance: none; -webkit-appearance: none;
-  font: 700 1.05rem var(--sans);
-  letter-spacing: 0; text-transform: none;
-  color: var(--ink);
-  background: color-mix(in srgb, var(--surface) 70%, transparent);
-  border: 1.5px solid var(--ink-2);
-  border-radius: 999px;
-  padding: 0.3em 2.1em 0.3em 0.9em;
-  cursor: pointer;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
-  transition: border-color 0.15s, background 0.15s;
-}
-.kicker-pick select:hover { border-color: var(--ink); background: var(--surface); }
-.kicker-pick select:focus-visible { outline: 2px solid var(--series-2); outline-offset: 3px; }
-.kicker-pick option { color: var(--ink); background: var(--surface); }
-
-.pick-hint {
-  display: inline-block;
-  font-size: 0.78rem; letter-spacing: 0.02em; text-transform: none;
-  color: var(--series-2);
-  transition: opacity 0.4s;
-  animation: nudge 1.2s ease-in-out 4.2s 2;
-}
-.pick-hint.is-done { opacity: 0; }
-@keyframes nudge {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(-5px); }
-}
-@media (prefers-reduced-motion: reduce) { .pick-hint { animation: none; } }
-
-.guess { padding-top: 2.5rem; }
-.guess-fig { padding-top: 0.6rem; }
-.guess-input { cursor: ew-resize; outline: none; touch-action: none; }
-.guess-input:focus-visible .guess-track { stroke: var(--series-2); stroke-width: 2; }
-.guess-track { fill: var(--grid); }
-.guess-other { stroke: var(--muted); stroke-width: 1.5; opacity: 0.7; }
-.guess-knob { fill: var(--ink); stroke: var(--surface); stroke-width: 3; }
-.guess-tick { stroke: var(--ink); stroke-width: 2; }
-
-.guess-actions { display: flex; align-items: center; gap: 1rem; margin-top: 0.4rem; font-family: var(--sans); }
-.guess-actions[hidden] { display: none; }
-.btn {
-  font: 600 0.9rem var(--sans);
-  color: var(--surface); background: var(--ink);
-  border: 0; border-radius: 999px;
-  padding: 0.5rem 1.1rem;
-  cursor: pointer;
-}
-.btn:disabled { opacity: 0.35; cursor: default; }
-.btn-link {
-  font: 0.85rem var(--sans); color: var(--ink-2);
-  background: none; border: 0; padding: 0;
-  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
-}
-.guess-result {
-  font-family: var(--sans); font-size: 1.05rem; line-height: 1.4;
-  margin: 0.5rem 0 0;
-}
-.guess-result:empty { display: none; }
-
-.mark-label.is-focus { font-weight: 700; fill: var(--ink); }
+.stage-title { font-family: var(--sans); font-size: 14px; fill: var(--ink-2); }
+.stage-year { font-family: var(--led); font-size: 26px; letter-spacing: 0.04em; fill: var(--series-2); }
 
 .pulse-ring {
   fill: none; stroke-width: 2;
@@ -529,7 +402,289 @@ footer {
   to { transform: scale(2.2); opacity: 0; }
 }
 
+.model-range { stroke: var(--ink); stroke-opacity: 0.14; stroke-width: 7; stroke-linecap: round; }
+.model-tick { stroke: var(--ink-2); stroke-width: 1.25; }
+
+/* ---------- city pickers: pills that read as buttons ---------- */
+
+.pill-select { position: relative; display: inline-block; }
+.pill-select::after {
+  content: "";
+  position: absolute; right: 0.85em; top: 50%;
+  width: 0.42em; height: 0.42em;
+  border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.pill-select select {
+  appearance: none; -webkit-appearance: none;
+  font: 700 0.95rem var(--sans);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--ink-2);
+  border-radius: 999px;
+  padding: 0.28em 2.1em 0.28em 0.9em;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.pill-select select:hover { border-color: var(--ink); }
+.pill-select select:focus-visible { outline: 2px solid var(--series-2); outline-offset: 3px; }
+.pill-select option { color: var(--ink); background: var(--surface); }
+
+/* ---------- cover ---------- */
+
+.slide-cover { overflow: hidden; }
+.recipe-no { font-size: 1.6rem; color: var(--series-2); margin: 0 0 0.2rem; transform: rotate(-3deg); }
+.slide-cover h1 {
+  font-size: clamp(2.2rem, 4.8vw, 3.6rem);
+  line-height: 1.05;
+  margin: 0 0 1.1rem;
+  color: var(--ink);
+  text-shadow: 0 3px 0 color-mix(in srgb, var(--series-2) 35%, transparent);
+}
+.pick-hint {
+  font-size: 1.35rem; color: var(--series-2);
+  transition: opacity 0.4s;
+  animation: nudge 1.2s ease-in-out 4.6s 2;
+}
+.pick-hint.is-done { opacity: 0; }
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-6px); }
+}
+
+/* the temperature on the cover reads off an oven display */
+.readout {
+  position: relative;
+  background: var(--display-bg);
+  border-radius: 14px;
+  padding: 0.7rem 1.6rem 0.65rem;
+  box-shadow: inset 0 3px 10px rgba(0,0,0,0.75), 0 0 0 4px color-mix(in srgb, var(--chrome-lo) 70%, transparent), 0 12px 24px -12px rgba(0,0,0,0.6);
+  color: var(--display-ink);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--display-ink) 70%, transparent), 0 0 22px color-mix(in srgb, var(--display-ink) 35%, transparent);
+}
+.readout-tag {
+  position: absolute; left: 0.8rem; top: 0.45rem;
+  font: 600 0.62rem var(--sans); letter-spacing: 0.16em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--display-ink) 60%, transparent); text-shadow: none;
+}
+.hero-number {
+  font-size: clamp(3.6rem, 11vw, 6.2rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  margin: 0.2rem 0 0;
+}
+.hero-deg { font-size: 0.4em; margin-left: 0.08em; vertical-align: 0.95em; }
+.hero-when { font-size: 1rem; letter-spacing: 0.12em; text-transform: uppercase; margin: 0.1rem 0 0; opacity: 0.85; }
+
+/* steam rises off the dish, thicker as the clock runs toward 2100 */
+.steam {
+  position: absolute; left: 50%; bottom: 82%; width: 9rem; height: 4.5rem;
+  transform: translateX(-50%);
+  opacity: calc(0.12 + var(--heat) * 0.88);
+  pointer-events: none;
+}
+.steam i {
+  position: absolute; bottom: 0; width: 14px; height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(to top, transparent, color-mix(in srgb, var(--ink-2) 45%, transparent) 40%, transparent);
+  filter: blur(5px);
+  animation: steam 3.2s ease-in infinite;
+}
+.steam i:nth-child(1) { left: 22%; animation-delay: 0s; }
+.steam i:nth-child(2) { left: 46%; animation-delay: 1.1s; height: 120%; }
+.steam i:nth-child(3) { left: 70%; animation-delay: 2.1s; }
+@keyframes steam {
+  0% { transform: translateY(20%) scaleX(0.8); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-45%) scaleX(1.8) skewX(-8deg); opacity: 0; }
+}
+
+.hero-done {
+  display: flex; width: max-content; margin-left: auto; margin-right: auto; align-items: center; gap: 0.45rem;
+  font: 0.95rem var(--sans); color: var(--ink-2);
+  background: var(--surface); border: 1px solid var(--ring); border-radius: 999px;
+  padding: 0.3rem 0.85rem 0.3rem 0.5rem;
+  margin: 0 auto 1.4rem;
+  opacity: 0; transform: translateY(6px);
+  transition: opacity 0.5s, transform 0.5s;
+}
+.hero-done.is-on { opacity: 1; transform: none; }
+.hero-done:empty { visibility: hidden; }
+.hero-done i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 1px solid var(--muted); }
+.hero-done b { color: var(--ink); text-transform: capitalize; }
+
+.btn-start, .btn-next { font-size: 1.02rem; display: inline-block; padding: 0.75rem 1.6rem; background: var(--series-2); color: #fff; box-shadow: 0 8px 20px -10px var(--series-2); }
+
+/* ---------- ingredients ---------- */
+
+.ingredients { list-style: none; padding: 0; margin: 1.1rem 0 1.2rem; }
+.ingredients li {
+  display: flex; align-items: baseline; gap: 0.75rem;
+  padding: 0.45rem 0; border-bottom: 1px dashed var(--ring);
+}
+.ingredients li:last-child { border-bottom: 0; }
+.ingredients b {
+  flex: 0 0 2.6rem; text-align: right;
+  font: 1.35rem var(--display); color: var(--series-2);
+}
+.method { font: 1.5rem/1.25 var(--hand); font-weight: 600; color: var(--ink-2); margin: 0; }
+
+/* ---------- the guess ---------- */
+
+.guess-fig { padding-top: 0.6rem; }
+.guess-input { cursor: ew-resize; outline: none; touch-action: none; }
+.guess-input:focus-visible .guess-track { stroke: var(--series-2); stroke-width: 2; }
+.guess-track { fill: var(--grid); }
+.guess-other { stroke: var(--muted); stroke-width: 1.5; opacity: 0.7; }
+.guess-knob { fill: var(--ink); stroke: var(--surface); stroke-width: 3; }
+.guess-tick { stroke: var(--ink); stroke-width: 2; }
+.guess-actions { display: flex; align-items: center; gap: 1rem; margin-top: 0.4rem; font-family: var(--sans); }
+.guess-actions[hidden] { display: none; }
+.guess-result { font-family: var(--sans); font-size: 1.05rem; line-height: 1.4; margin: 0.5rem 0 0; }
+.guess-result:empty { display: none; }
+
+/* ---------- the story: cards on the left, one stage on the right ---------- */
+
+.story {
+  width: 100%; max-width: 80rem;
+  margin: auto;
+  padding: 1.25rem 1.5rem 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(17rem, 0.75fr) minmax(0, 1.5fr);
+  gap: 2.5rem;
+  align-items: center;
+}
+.story-cards { display: grid; }
+.step {
+  grid-area: 1 / 1;
+  opacity: 0; visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.4s, transform 0.4s, visibility 0s 0.4s;
+}
+.step.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity 0.4s 0.1s, transform 0.4s 0.1s; }
+.step-inner {
+  background: var(--surface);
+  border: 1px solid var(--ring);
+  border-radius: 12px;
+  padding: 1.3rem 1.4rem 1.2rem;
+  box-shadow: 0 10px 30px -20px rgba(60, 30, 10, 0.5);
+}
+.step-inner h2 { font-size: 1.6rem; }
+.step-inner p { margin: 0 0 0.7rem; font-size: 1.02rem; }
+.step-inner p:last-child { margin-bottom: 0; }
+.step-inner b { font-weight: 600; }
+.story-stage { min-width: 0; position: relative; }
+.stage-land .land { transition: none; }
+.done-label { font: 700 17px var(--hand); fill: var(--ink-2); }
+.step-inner .kicker { font-size: 1.35rem; margin-bottom: 0.3rem; }
 .takeaway-you { font-weight: 600; }
+
+/* ---------- the kitchen: stove controls beside the map ---------- */
+
+.slide-inner.kitchen {
+  max-width: 82rem;
+  display: grid;
+  grid-template-columns: minmax(17rem, 0.6fr) minmax(0, 1.6fr);
+  gap: 2rem;
+  align-items: center;
+  padding-top: 1.25rem; padding-bottom: 1.25rem;
+}
+.kitchen-fig { margin: 0; }
+.stove p { font-size: 0.98rem; }
+.stove-panel {
+  background: var(--surface);
+  border: 1px solid var(--ring);
+  border-radius: 14px;
+  padding: 1rem 1.1rem 1.1rem;
+  font-family: var(--sans);
+  box-shadow: inset 0 -3px 0 var(--grid);
+}
+.knob-field { border: 0; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; align-items: center; }
+.knob-field legend {
+  float: left; width: 100%; grid-column: 1 / -1;
+  font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+.knob {
+  width: 74px; height: 74px; border-radius: 50%;
+  border: 0; padding: 0; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--surface) 70%, #fff), var(--grid) 70%);
+  box-shadow: 0 4px 10px -3px rgba(0, 0, 0, 0.35), inset 0 0 0 5px var(--surface), inset 0 0 0 6px var(--ring);
+  position: relative;
+}
+.knob-dial {
+  position: absolute; inset: 14px; border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  transform: rotate(-55deg);
+  transition: transform 0.5s cubic-bezier(.3,1.4,.5,1);
+}
+.knob-dial::after {
+  content: ""; position: absolute; left: 50%; top: 4px; width: 4px; height: 16px;
+  margin-left: -2px; border-radius: 2px; background: var(--series-1);
+  transition: background 0.3s;
+}
+.knob-field:has(input[value="ssp585"]:checked) .knob-dial { transform: rotate(55deg); }
+.knob-field:has(input[value="ssp585"]:checked) .knob-dial::after { background: var(--series-2); }
+.knob-options { display: grid; gap: 0.35rem; }
+.knob-options label { display: flex; align-items: baseline; gap: 0.4rem; cursor: pointer; font-size: 0.92rem; color: var(--ink); flex-wrap: wrap; }
+.knob-options input { accent-color: var(--series-2); margin: 0; align-self: center; }
+.knob-options label > span { font-weight: 700; }
+.knob-options small { font-size: 0.76rem; color: var(--ink-2); }
+
+/* the burner under the dial: small blue flames on low, tall orange ones on high */
+.burner { grid-column: 1 / -1; width: 100%; height: 30px; overflow: visible; }
+.flames path {
+  fill: var(--series-1);
+  transform-box: fill-box; transform-origin: 50% 100%;
+  transform: scaleY(0.45);
+  transition: transform 0.5s cubic-bezier(.3,1.4,.5,1), fill 0.4s;
+  animation: flicker 0.9s ease-in-out infinite alternate;
+}
+.flames path:nth-child(2n) { animation-delay: -0.4s; }
+.flames path:nth-child(3n) { animation-delay: -0.7s; }
+.knob-field:has(input[value="ssp585"]:checked) .flames path { fill: var(--series-2); transform: scaleY(1); }
+@keyframes flicker { from { opacity: 0.75; } to { opacity: 1; } }
+
+.timer { display: grid; grid-template-columns: 1fr auto; gap: 0.4rem 0.8rem; align-items: center; border-top: 1px dashed var(--ring); padding-top: 0.9rem; }
+.timer-label {
+  grid-column: 1 / -1;
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+}
+.timer-label output {
+  font: 1.35rem var(--led); letter-spacing: 0.06em;
+  color: var(--display-ink); background: var(--display-bg);
+  padding: 0.05rem 0.55rem; border-radius: 6px;
+  text-shadow: 0 0 6px color-mix(in srgb, var(--display-ink) 70%, transparent);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.7);
+}
+.timer input[type="range"] { width: 100%; accent-color: var(--series-2); }
+.btn-play { padding: 0.4rem 0.95rem; font-size: 0.82rem; min-width: 7.6rem; font-variant-numeric: tabular-nums; }
+.btn-play.is-on { background: var(--series-2); }
+
+/* ---------- map: zoom ---------- */
+
+.map-wrap { position: relative; }
+.land { vector-effect: non-scaling-stroke; }
+#chart-map svg { cursor: grab; }
+#chart-map svg:active { cursor: grabbing; }
+#chart-map.is-zoomed svg { overflow: hidden; }
+.zoom-ctl {
+  position: absolute; right: 4px; top: 4px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.zoom-ctl button {
+  width: 30px; height: 30px; border-radius: 8px;
+  font: 600 1.05rem/1 var(--sans); color: var(--ink);
+  background: var(--surface); border: 1px solid var(--ring);
+  box-shadow: 0 2px 6px -3px rgba(0,0,0,0.4);
+  cursor: pointer;
+}
+.zoom-ctl button:disabled { opacity: 0.35; cursor: default; }
+.zoom-ctl button:focus-visible { outline: 2px solid var(--series-2); outline-offset: 2px; }
+.zoom-hint { position: absolute; left: 6px; bottom: 0; margin: 0; font: 0.72rem var(--sans); color: var(--muted); pointer-events: none; }
 
 /* ---------- map: pin and linked strip ---------- */
 
@@ -542,23 +697,19 @@ footer {
 #chart-map .city.is-selected, #strip-map .city.is-selected,
 #chart-map .city.is-hot, #strip-map .city.is-hot { stroke: var(--ink); stroke-width: 2.5; }
 
-/* ---------- story step 6: where the four models land ---------- */
+/* ---------- takeaway, video, glossary, notes ---------- */
 
-.model-range { stroke: var(--ink); stroke-opacity: 0.14; stroke-width: 7; stroke-linecap: round; }
-.model-tick { stroke: var(--ink-2); stroke-width: 1.25; }
-
-/* ---------- map: play ---------- */
-
-.btn-play { padding: 0.35rem 0.95rem; font-size: 0.82rem; min-width: 5.8rem; font-variant-numeric: tabular-nums; }
-.btn-play.is-on { background: var(--series-2); }
-
-/* ---------- framing, data note, video ---------- */
-
-.intro { padding-top: 2.5rem; }
-.intro p { font-size: 1.12rem; }
-.data-note p { font-size: 0.95rem; color: var(--ink-2); }
-.video-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--surface); border: 1px solid var(--ring); }
+.takeaway p { font-size: 1.05rem; }
+.video-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--surface); border: 1px solid var(--ring); }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-fallback { font: 0.82rem var(--sans); color: var(--ink-2); margin: 0.6rem 0 0; }
+
+.data-note p { font-size: 0.95rem; color: var(--ink-2); }
+.writeup { border-top: 1px solid var(--ring); margin-top: 1.5rem; padding-top: 1.25rem; }
+.writeup h2 { font: 600 1rem var(--sans); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); }
+.writeup h3 { font: 700 1rem var(--sans); margin: 1.1rem 0 0.4rem; color: var(--ink); }
+.writeup p { font-size: 0.95rem; color: var(--ink-2); }
+footer { border-top: 1px solid var(--ring); margin-top: 1.5rem; padding-top: 1rem; font-size: 0.82rem; color: var(--ink-2); }
 
 /* terms: dotted underline, definition pops up beside the word */
 .term {
@@ -581,30 +732,21 @@ footer {
   box-shadow: 0 4px 16px rgba(0,0,0,0.14);
   opacity: 0; visibility: hidden;
   transition: opacity 0.12s, visibility 0s 0.12s;
-  z-index: 30;
+  z-index: 50;
 }
 .term-pop.on { opacity: 1; visibility: visible; transition: opacity 0.12s; }
 .term-pop-name { display: block; font-weight: 700; color: var(--ink); margin-bottom: 0.2rem; }
 .term-pop b { color: var(--ink); }
 
 /* scenario codes sit beside the plain name, quieter */
-.code {
-  font: 600 0.78em var(--sans);
-  letter-spacing: 0.02em;
-  color: var(--muted);
-  white-space: nowrap;
-}
+.code { font: 600 0.78em var(--sans); letter-spacing: 0.02em; color: var(--muted); white-space: nowrap; }
 
-/* glossary */
 .glossary p { font-size: 0.98rem; }
-.pathway-cards {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;
-  margin: 1.1rem 0 1.4rem;
-}
+.pathway-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin: 1.1rem 0 1.4rem; }
 .pathway-card {
   background: var(--surface);
   border: 1px solid var(--ring); border-top: 4px solid var(--c);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 0.8rem 0.9rem 0.2rem;
 }
 .pathway-card p { font-size: 0.92rem; color: var(--ink-2); }
@@ -612,18 +754,1014 @@ footer {
 .pathway-card.is-high { --c: var(--series-2); }
 .pathway-card .pathway-name { font: 700 1rem var(--sans); color: var(--ink); margin-bottom: 0.45rem; }
 .pathway-card .pathway-name .code { margin-left: 0.25rem; }
-.swatch {
-  display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%;
-  background: var(--c); margin-right: 0.4rem; vertical-align: 0.02em;
-}
+.swatch { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; background: var(--c); margin-right: 0.4rem; vertical-align: 0.02em; }
 .terms { margin: 0; }
-.terms dt { font: 700 0.95rem var(--sans); color: var(--ink); margin-top: 0.9rem; scroll-margin-top: 1rem; }
+.terms dt { font: 700 0.95rem var(--sans); color: var(--ink); margin-top: 0.9rem; }
 .terms dd { margin: 0.15rem 0 0; font-size: 0.95rem; color: var(--ink-2); }
-@media (max-width: 640px) { .pathway-cards { grid-template-columns: 1fr; } }
 
-.video-fallback {
-  font-family: var(--sans);
-  font-size: 0.82rem;
-  color: var(--ink-2);
-  margin: 0.6rem 0 0;
+/* ---------- smaller screens: one column, graphic above its words ---------- */
+
+@media (max-width: 900px) {
+  :root { --panel-h: 60px; --handle-h: 20px; --rim: 8px; }
+  .oven-display { margin: 0; padding: 0.35rem 0.6rem; gap: 0.5rem; }
+  .led-count { font-size: 1.05rem; }
+  .led-label { font-size: 0.85rem; }
+  .dial { width: 46px; height: 46px; }
+  .dial-btn { display: none; }
+  .dial-hint { display: none; }
+  .oven-panel { gap: 0.7rem; padding: 0 0.7rem; }
+  .deck { border-radius: 16px; }
+  .story { grid-template-columns: 1fr; gap: 0.9rem; padding: 0.75rem 1rem 1.25rem; align-items: start; }
+  .story-stage { order: -1; }
+  .step-inner { padding: 1rem 1.1rem; }
+  .step-inner h2 { font-size: 1.35rem; }
+  .step-inner p { font-size: 0.97rem; }
+  .slide-inner.kitchen { grid-template-columns: 1fr; gap: 1rem; }
+  .kitchen-fig { order: 1; }
+}
+
+@media (max-width: 640px) {
+  .pathway-cards { grid-template-columns: 1fr; }
+  .recipe-card { padding: 1.6rem 1.1rem 1.1rem; }
+  .bar-pick-label { display: none; }
+  .bar-pick .pill-select select { max-width: 8.5rem; font-size: 0.85rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide.is-current, .step, .step.is-active { transition: none; transform: none; }
+  .pick-hint, .steam i, .flames path, .dial-hint { animation: none !important; }
+  .dial-cap, .heating i { transition: none; }
+  .steam { display: none; }
+}
+
+/* ---------- the corner switch: oven light, table lamp or ice, depending on the room ---------- */
+
+.bulb {
+  flex: none; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; padding: 0; cursor: pointer;
+  background: linear-gradient(180deg, var(--enamel-hi), var(--enamel-lo));
+  border: 1px solid color-mix(in srgb, var(--enamel-lo) 60%, #000 15%);
+  box-shadow: inset 0 1px 0 var(--enamel-hi), 0 2px 4px -2px rgba(0,0,0,0.4);
+}
+.bulb:focus-visible { outline: 2px solid var(--series-2); outline-offset: 3px; }
+.bulb svg { width: 28px; height: 28px; overflow: visible; }
+.bulb-glass { fill: transparent; stroke: var(--ink-2); stroke-width: 1.6; transition: fill 0.3s, stroke 0.3s; }
+.bulb-filament, .bulb-base { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.bulb-rays path { fill: none; stroke: #f0a020; stroke-width: 1.8; stroke-linecap: round; opacity: 0; transition: opacity 0.3s; }
+.bulb[aria-pressed="true"] .bulb-glass { fill: #ffd76a; stroke: #c98500; filter: drop-shadow(0 0 5px rgba(255, 190, 60, 0.85)); }
+.bulb[aria-pressed="true"] .bulb-filament { stroke: #b4531a; }
+.bulb[aria-pressed="true"] .bulb-rays path { opacity: 1; }
+.bulb:hover .bulb-glass { stroke: var(--ink); }
+
+/* ---------- cover: the order ticket and a look inside the oven ---------- */
+
+.cover-grid {
+  position: relative; max-width: 64rem;
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(17rem, 0.9fr);
+  gap: 2.5rem; align-items: center;
+}
+.cover-text { text-align: left; }
+.cover-text .recipe-no { transform: rotate(-3deg); transform-origin: left; }
+
+.ticket {
+  position: relative; max-width: 25rem;
+  margin: 0.4rem 0 2rem;
+  padding: 1rem 1.15rem 0.8rem;
+  background: var(--paper); color: #2b241d;
+  font-family: var(--led);
+  box-shadow: 0 14px 22px -16px rgba(0, 0, 0, 0.7);
+  transform: rotate(-1.2deg);
+}
+/* the torn bottom edge */
+.ticket::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px;
+  background:
+    linear-gradient(-45deg, transparent 33.33%, var(--paper) 33.33%, var(--paper) 66.66%, transparent 66.66%),
+    linear-gradient(45deg, transparent 33.33%, var(--paper) 33.33%, var(--paper) 66.66%, transparent 66.66%);
+  background-size: 14px 28px; background-position: 0 -14px;
+}
+/* the magnet holding it on the fridge door */
+.ticket::before {
+  content: ""; position: absolute; top: -12px; left: 50%; width: 26px; height: 26px; margin-left: -13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffb4a6, #d8402a 55%, #8e1f12);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.35);
+}
+.ticket-head {
+  display: flex; justify-content: space-between; gap: 1rem;
+  font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
+  border-bottom: 1.5px dashed #a39685; padding-bottom: 0.45rem; margin: 0 0 0.6rem;
+}
+.ticket-row { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin: 0 0 0.4rem; font-size: 0.95rem; }
+.ticket-key { flex: 0 0 3rem; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: #7a6e60; }
+.ticket b { font: 600 1.02rem var(--serif); }
+.ticket .pill-select select { color: #2b241d; background: #fff; border-color: #5a5046; font-size: 1.02rem; }
+.ticket .pill-select::after { border-color: #2b241d; }
+.ticket .pick-hint { font-size: 1.25rem; }
+.ticket .term { text-decoration-color: #a39685; }
+.ticket-foot { margin: 0.5rem 0 0; font-size: 1.4rem; line-height: 1.1; color: #c0461c; transform: rotate(-2deg); }
+
+
+.cavity {
+  position: relative; width: 100%; max-width: 24rem; aspect-ratio: 4 / 3;
+  border-radius: 16px; overflow: hidden;
+  background:
+    radial-gradient(90% 70% at 50% 0%, rgba(255, 214, 140, calc(0.12 + var(--lamp) * 0.38)), transparent 70%),
+    radial-gradient(120% 60% at 50% 112%, rgba(255, 110, 40, calc(var(--heat) * 0.6)), transparent 70%),
+    linear-gradient(180deg, #3b2b21, #1b120c);
+  box-shadow:
+    inset 0 0 0 7px #2a1e16, inset 0 0 34px rgba(0, 0, 0, 0.85),
+    0 0 0 4px color-mix(in srgb, var(--chrome-lo) 70%, transparent),
+    0 16px 30px -16px rgba(0, 0, 0, 0.75);
+}
+.cavity-lamp {
+  position: absolute; top: 7px; left: 50%; width: 30px; height: 10px; margin-left: -15px;
+  border-radius: 0 0 15px 15px; background: #ffe7a8;
+  opacity: calc(0.3 + var(--lamp) * 0.7);
+  box-shadow: 0 0 22px 8px rgba(255, 214, 140, calc(var(--lamp) * 0.75));
+}
+.cavity-rail { position: absolute; left: 7px; right: 7px; height: 3px; background: rgba(0, 0, 0, 0.45); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06); }
+.rail-top { top: 34%; }
+.rail-mid { top: 56%; }
+/* the wire rack the dish sits on */
+.rack {
+  position: absolute; left: 6%; right: 6%; top: 76%; height: 9px;
+  border-top: 2px solid #c2b8ac; border-bottom: 2px solid #70675e;
+  background: repeating-linear-gradient(90deg, #9a9086 0 2px, transparent 2px 13px);
+  opacity: 0.9;
+}
+.cavity-element {
+  position: absolute; left: 10%; right: 10%; bottom: 7%; height: 6px; border-radius: 6px;
+  background: color-mix(in srgb, #ff5a1f calc(var(--heat) * 100%), #4a3426);
+  box-shadow: 0 0 calc(var(--heat) * 18px) calc(var(--heat) * 4px) rgba(255, 90, 31, 0.7);
+}
+.dish-wrap {
+  position: absolute; left: 50%; bottom: calc(24% + 2px);
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center;
+}
+/* the dish browns as the clock runs: --cook goes from 0 (raw) toward 1 (burnt) */
+.dish-food {
+  --cook: 0;
+  position: relative; z-index: 1;
+  font-size: clamp(3.4rem, 7vw, 4.8rem); line-height: 1;
+  filter: sepia(calc(var(--cook) * 0.9)) saturate(calc(1 + var(--cook) * 0.7)) brightness(calc(1 - var(--cook) * 0.72)) contrast(calc(1 + var(--cook) * 0.4))
+          drop-shadow(0 0 calc(var(--heat) * 10px) rgba(255, 120, 40, 0.55));
+  animation: sizzle 1.8s ease-in-out infinite;
+}
+@keyframes sizzle {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(calc(var(--heat) * -3px)) rotate(calc(var(--heat) * 1.5deg)); }
+}
+.dish-plate {
+  display: block; width: 9rem; height: 1.6rem; margin-top: -0.95rem;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 30%, #ffffff 0 42%, #ddd6ca 62%, #a79d90 100%);
+  box-shadow: 0 7px 10px -4px rgba(0, 0, 0, 0.75);
+}
+.cavity .steam { left: 50%; bottom: 80%; height: 5rem; }
+.cavity .steam i { background: linear-gradient(to top, transparent, rgba(255, 245, 230, 0.55) 40%, transparent); }
+
+@media (max-width: 900px) {
+  .cover-grid { grid-template-columns: 1fr; gap: 1.2rem; }
+  .cover-text { text-align: center; }
+  .cover-text .recipe-no { transform-origin: center; }
+  .ticket { margin: 0.4rem auto 1.4rem; text-align: left; }
+  .bulb { width: 38px; height: 38px; }
+}
+@media (max-width: 640px) {
+  /* on a phone the photo comes straight after the title, the order ticket after it */
+  .cover-grid { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; }
+  .cover-text { display: contents; }
+  .cover-text .recipe-no { order: 0; margin: 0; }
+  .slide-cover h1 { order: 1; margin: 0; text-align: center; font-size: 2.15rem; }
+  .polaroid { order: 2; width: 11rem; }
+  .ticket { order: 3; width: 100%; margin: 0.6rem 0 1rem; }
+  .btn-start { order: 4; }
+  .ticket .pick-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .dish-food { animation: none; } }
+
+/* ---------- the cover before a guess: preheating, the answer held back ---------- */
+
+.readout.is-preheat .hero-when { animation: blink 1.4s steps(2, jump-none) infinite; }
+@keyframes blink { 50% { opacity: 0.35; } }
+.hero-done .q {
+  display: inline-grid; place-items: center; border: 0;
+  background: var(--display-bg); color: var(--display-ink);
+  font: 700 0.7rem var(--led); font-style: normal;
+}
+.hero-done .btn-link { font: 600 0.95rem var(--sans); color: var(--series-2); padding: 0; margin-left: 0.2rem; }
+
+/* every dish that cooks browns the same way: --cook runs from 0 (raw) toward 1 (burnt) */
+.stage-dish, .guess-dish, .taster-dish, .plate-food {
+  --cook: 0;
+  filter: sepia(calc(var(--cook) * 0.9)) saturate(calc(1 + var(--cook) * 0.7)) brightness(calc(1 - var(--cook) * 0.72)) contrast(calc(1 + var(--cook) * 0.4));
+}
+.stage-dish { font-size: 28px; pointer-events: none; }
+.guess-dish { font-size: 24px; pointer-events: none; }
+
+/* ---------- charts in kitchen dress ---------- */
+
+/* the ranked chart's axis is a meat thermometer */
+.probe-tube { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+.probe-bulb { stroke: var(--muted); stroke-width: 1; }
+/* the doneness zones behind the city line charts */
+.zone-label { font: 700 15px var(--hand); fill: var(--ink-2); opacity: 0.75; }
+/* the guess scale is a thermometer too */
+.guess-bulb { fill: var(--grid); stroke: var(--grid); stroke-width: 2; }
+/* the model legend: four little ovens */
+.legend .oven-ico { width: 20px; height: 18px; flex: none; }
+.legend .toggle { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+/* ---------- the taste test diner ---------- */
+
+/* the diner sits at a table along the bottom of the stage, under the map, during the taste test */
+.taster {
+  position: absolute; left: 50%; bottom: 0; z-index: 2;
+  width: min(330px, 46%); margin: 0; padding: 0; background: none; border: 0; box-shadow: none;
+  transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  transition: opacity 0.45s, transform 0.45s;
+}
+.taster.is-on { opacity: 1; transform: translate(-50%, 0); }
+.taster svg { display: block; width: 100%; height: auto; overflow: visible; }
+.taster-bubble path { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
+.taster-mmm { font: 700 15px var(--hand); fill: var(--ink-2); }
+.taster-twin { font: 17px var(--display); fill: var(--series-2); }
+.taster-shirt { fill: #e0622d; stroke: #2b1d14; stroke-width: 1.5; }
+.taster-napkin { fill: #fff; stroke: #2b1d14; stroke-width: 1.5; stroke-linejoin: round; }
+.taster-skin { fill: #f3c9a3; stroke: #2b1d14; stroke-width: 1.5; }
+.taster-hair { fill: #3b2618; }
+.taster-line { fill: none; stroke: #2b1d14; stroke-width: 2; stroke-linecap: round; }
+.taster-cheek { fill: #ec7a5c; opacity: 0.45; }
+.taster-mouth { fill: #7a2a1c; stroke: #2b1d14; stroke-width: 1.2; }
+.taster-sleeve { fill: none; stroke: #b8481c; stroke-width: 11; stroke-linecap: round; }
+.taster-steel { fill: none; stroke: #9aa3ab; stroke-width: 2.4; stroke-linecap: round; }
+.taster-blade { fill: #c9d0d6; stroke: #8a939b; stroke-width: 1; }
+.taster-bite { fill: #c0702c; }
+.taster-plate { fill: #fff; stroke: #b9b0a3; stroke-width: 1.5; }
+.taster-dish { font-size: 26px; }
+.cloth-base { fill: var(--surface); }
+.cloth-stripe { fill: var(--cloth); opacity: 0.35; }
+/* the fork lifts a bite to the mouth while this step is on screen */
+.taster-arm { transform-box: view-box; transform-origin: 66px 132px; }
+.taster.is-on .taster-arm { animation: taste 2.6s ease-in-out infinite; }
+@keyframes taste {
+  0%, 100% { transform: rotate(24deg); }
+  40%, 60% { transform: rotate(0deg); }
+}
+.taster-mouth { transform-box: fill-box; transform-origin: center; }
+.taster.is-on .taster-mouth { animation: chew 2.6s ease-in-out infinite; }
+@keyframes chew {
+  0%, 30%, 100% { transform: scale(1); }
+  45% { transform: scale(1.25, 1.5); }
+  60%, 80% { transform: scale(1.3, 0.4); }
+}
+@media (max-width: 900px) { .taster { width: min(230px, 62%); } }
+@media (prefers-reduced-motion: reduce) {
+  .taster.is-on .taster-arm, .taster.is-on .taster-mouth, .readout.is-preheat .hero-when { animation: none; }
+}
+
+/* ---------- the knob's arrows: up and down, the way the slides move ---------- */
+
+.dial-arrows { display: flex; flex-direction: column; gap: 4px; }
+.dial-btn { width: 30px; height: 24px; border-radius: 8px; display: grid; place-items: center; padding: 0; }
+.dial-btn svg { width: 12px; height: 8px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* on a wide screen the slides move up and down, like the page a wheel or trackpad expects;
+   on a phone they still slide sideways, under a sideways swipe */
+@media (min-width: 901px) {
+  .slide { transform: translateY(44px); }
+  .slide.is-before { transform: translateY(-44px); }
+}
+
+/* ---------- the fridge: the cover is its door, the ingredients are inside ---------- */
+
+/* while the fridge is in front, the oven's handle and heating element step back,
+   and the display glows cold blue */
+.heating { transition: opacity 0.45s, transform 0.45s; }
+.oven-handle i { transition: opacity 0.45s, transform 0.45s, left 0.5s ease, width 0.5s ease; }
+body[data-slide="cover"] .oven-handle i, body[data-slide="ingredients"] .oven-handle i { opacity: 0; transform: translateY(-8px); }
+body[data-slide="cover"] .heating, body[data-slide="ingredients"] .heating { opacity: 0; }
+/* at the table the food is out of the oven, so its door handle steps back too */
+body[data-slide="saves"] .oven-handle i, body[data-slide="ovens"] .oven-handle i,
+body[data-slide="takeaway"] .oven-handle i { opacity: 0; transform: translateY(-8px); }
+body[data-slide="cover"], body[data-slide="ingredients"] { --display-ink: var(--ice); }
+
+.slide-cover {
+  z-index: 2;
+  background:
+    linear-gradient(112deg, transparent 22%, rgba(255, 255, 255, 0.16) 30%, transparent 38%),
+    linear-gradient(180deg, var(--fridge-hi), var(--fridge-lo));
+  /* the door hangs on its left edge and swings open toward the reader */
+  transform-origin: left center;
+  transition: opacity 0.8s cubic-bezier(0.7, 0, 1, 1), transform 0.85s cubic-bezier(0.4, 0.1, 0.3, 1), visibility 0s 0.85s;
+}
+.slide-cover.is-current { transition: opacity 0.4s ease, transform 0.75s cubic-bezier(0.2, 0.8, 0.25, 1); }
+.slide-cover.is-before { transform: perspective(1800px) rotateY(-72deg); opacity: 0; }
+
+/* the long vertical handle down the opening side of the door */
+.fridge-handle {
+  position: absolute; right: 26px; top: 22%; height: 44%; width: 14px; z-index: 1;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--chrome-lo), var(--chrome-hi) 45%, var(--chrome-lo));
+  box-shadow: -4px 2px 8px -3px rgba(0, 0, 0, 0.45);
+}
+.fridge-handle::before, .fridge-handle::after {
+  content: ""; position: absolute; right: 4px; width: 16px; height: 10px; border-radius: 3px;
+  background: linear-gradient(180deg, var(--chrome-hi), var(--chrome-lo));
+}
+.fridge-handle::before { top: 8px; }
+.fridge-handle::after { bottom: 8px; }
+
+/* a photo of tonight's dish, held on the door by a magnet */
+.polaroid {
+  position: relative; justify-self: center;
+  width: min(100%, 17rem); margin: 0;
+  padding: 0.75rem 0.75rem 0; border: 0; border-radius: 3px;
+  background: #fff; color: #2b241d;
+  box-shadow: 0 18px 28px -18px rgba(0, 0, 0, 0.65);
+  transform: rotate(4deg);
+}
+.polaroid::before {
+  content: ""; position: absolute; top: -12px; left: 50%; width: 26px; height: 26px; margin-left: -13px;
+  border-radius: 50%; z-index: 1;
+  background: radial-gradient(circle at 35% 30%, #b9e6ff, #2f8fd0 55%, #18557f);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.35);
+}
+.polaroid-photo {
+  aspect-ratio: 1; display: grid; place-items: center;
+  background:
+    radial-gradient(circle at 50% 56%, #ffffff 0 34%, #e6ded2 35% 38%, transparent 39%),
+    repeating-linear-gradient(90deg, rgba(217, 71, 43, 0.28) 0 16px, transparent 16px 32px),
+    repeating-linear-gradient(0deg, rgba(217, 71, 43, 0.28) 0 16px, transparent 16px 32px),
+    #fbf3e8;
+}
+.door-dish { font-size: clamp(4rem, 8vw, 6rem); line-height: 1; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.3)); }
+.polaroid figcaption { font: 700 1.45rem/1.15 var(--hand); color: #2b241d; text-align: center; margin: 0; padding: 0.55rem 0.3rem 0.8rem; }
+.cover-text .btn-start { margin-top: 0.4rem; }
+
+/* inside the fridge: cold light from the top, glass shelves */
+.slide-fridge {
+  background:
+    radial-gradient(70% 45% at 55% 0%, var(--fridge-glow), transparent 70%),
+    linear-gradient(180deg, var(--fridge-in-hi), var(--fridge-in-lo));
+}
+.pantry {
+  max-width: 64rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 2.5rem; align-items: center;
+}
+.pantry-text .method { margin-bottom: 1.1rem; }
+.shelves {
+  position: relative;
+  padding: 0.4rem 1.1rem 0;
+  border: 3px solid color-mix(in srgb, var(--fridge-lo) 70%, var(--muted));
+  border-radius: 16px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fridge-in-hi) 60%, transparent), transparent);
+  box-shadow: inset 0 10px 24px -14px rgba(0, 40, 80, 0.35);
+}
+.shelf {
+  position: relative;
+  display: flex; justify-content: space-around; align-items: flex-end; gap: 1rem;
+  padding: 1.1rem 0.4rem 0.75rem;
+}
+/* the glass shelf each row stands on */
+.shelf::after {
+  content: ""; position: absolute; left: -1.1rem; right: -1.1rem; bottom: 0; height: 7px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), var(--shelf));
+  box-shadow: 0 8px 12px -8px rgba(0, 30, 60, 0.45);
+}
+.shelf:last-child::after { display: none; }
+.item { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 12rem; }
+.item-icon { font-size: 2.8rem; line-height: 1.05; filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.25)); }
+.item b { font: 1.6rem/1.1 var(--display); color: var(--series-2); margin-top: 0.15rem; }
+.item-tag {
+  margin-top: 0.3rem; padding: 0.25rem 0.55rem;
+  font: 0.82rem/1.3 var(--sans); color: var(--ink-2);
+  background: var(--surface); border: 1px solid var(--ring); border-radius: 6px;
+  box-shadow: 0 3px 8px -6px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- the guess: notes on the door, the same big oven window as the story ---------- */
+
+.guess-side { display: grid; gap: 0.9rem; align-content: center; min-width: 0; }
+.guess-side .paper-note { transform: rotate(-0.8deg); }
+.guess-side .paper-note h2 { font-size: 1.6rem; }
+.guess-side .guess-fig { padding: 0.2rem 0 0; margin: 0; }
+.oven-view { position: relative; width: 100%; margin: 0; }
+/* the cavity fills the window: the glass trim is the oven's frame, so no extra rim here */
+.oven-view .cavity {
+  max-width: none; aspect-ratio: auto;
+  height: clamp(400px, calc(100vh - 205px), 560px);   /* the same height as the story stage */
+  border-radius: 10px;
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgba(255, 214, 140, calc(0.1 + var(--lamp) * 0.34)), transparent 70%),
+    radial-gradient(120% 55% at 50% 112%, rgba(255, 110, 40, calc(var(--heat) * 0.6)), transparent 70%),
+    linear-gradient(180deg, #2a1f17, var(--window));
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.7);
+}
+/* the clock display sits on the glass, top left; the doneness reading top right */
+.oven-view .readout {
+  position: absolute; top: 26px; left: 26px; z-index: 5;
+  padding: 0.4rem 0.85rem 0.35rem; border-radius: 9px; text-align: left;
+}
+.oven-view .readout-tag { display: none; }
+.oven-view .hero-number { font-size: 2.3rem; margin: 0; }
+.oven-view .hero-when { font-size: 0.7rem; letter-spacing: 0.1em; }
+.oven-view .hero-done {
+  position: absolute; top: 26px; right: 26px; z-index: 5; margin: 0;
+  font-size: 0.9rem; padding: 0.3rem 0.75rem 0.3rem 0.45rem;
+}
+.oven-view .dish-food { font-size: clamp(4.4rem, 8vw, 6.8rem); }
+.oven-view .dish-plate { width: 13rem; height: 2.2rem; margin-top: -1.3rem; }
+.oven-view .cavity-lamp { width: 44px; margin-left: -22px; }
+.oven-view .cavity .steam { height: 7rem; }
+@media (max-width: 900px) {
+  /* stacked: the window takes half the screen, like the story's stage */
+  .oven-view .cavity { height: max(400px, 50vh); }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  /* on a tablet the note and the scale sit side by side under the window */
+  .guess-side { grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: center; }
+}
+
+@media (max-width: 900px) {
+  .pantry { grid-template-columns: 1fr; gap: 1.4rem; }
+  .dial-arrows { display: none; }
+  .fridge-handle { right: 10px; width: 10px; }
+}
+@media (max-width: 640px) {
+  .polaroid { width: 11.5rem; padding: 0.55rem 0.55rem 0; }
+  .polaroid figcaption { font-size: 1.2rem; padding: 0.4rem 0.2rem 0.6rem; }
+  .door-dish { font-size: 3.6rem; }
+  .item-icon { font-size: 2.2rem; }
+  .item b { font-size: 1.3rem; }
+  .item-tag { font-size: 0.75rem; }
+  .oven-view .cavity { height: auto; aspect-ratio: 16 / 10; }
+  .oven-view .readout { top: 14px; left: 14px; }
+  .oven-view .hero-number { font-size: 1.6rem; }
+  .oven-view .dish-food { font-size: 3.2rem; }
+  .oven-view .dish-plate { width: 7rem; height: 1.6rem; margin-top: -0.95rem; }
+  .oven-view .hero-done { top: auto; bottom: 14px; right: 14px; font-size: 0.78rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide-cover, .slide-cover.is-current, .slide-cover.is-before { transition: none; }
+}
+
+/* ---------- notepad paper: every text box in the story, the kitchen and at the table ---------- */
+
+.paper-note, .step-inner {
+  /* the page is paper in both themes, so its ink stays dark */
+  --ink: #2b241d; --ink-2: #4a3f35; --muted: #8a7d6e;
+  --ring: rgba(60, 40, 20, 0.16); --surface: #fffdf6;
+  --rule: 1.62rem;
+  --rule-ink: rgba(80, 130, 190, 0.3);
+  position: relative;
+  color: var(--ink);
+  /* the red margin line down the left */
+  background:
+    linear-gradient(90deg, transparent 2.25rem, rgba(214, 74, 60, 0.55) 2.25rem, rgba(214, 74, 60, 0.55) calc(2.25rem + 1.5px), transparent calc(2.25rem + 1.5px)),
+    var(--note);
+  border: 0; border-radius: 2px;
+  padding: 1.15rem 1.3rem 1.1rem 3rem;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06), 0 16px 28px -18px rgba(0, 0, 0, 0.6);
+}
+/* a strip of tape holding it on */
+.paper-note::before, .step-inner::before {
+  content: ""; position: absolute; top: -11px; left: 50%; width: 86px; height: 22px; margin-left: -43px;
+  background: rgba(255, 232, 160, 0.62);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  transform: rotate(-2.5deg);
+}
+.paper-note h2, .step-inner h2 { color: var(--ink); }
+/* the writing sits on ruled lines that run the full width of the page, through the margin;
+   paragraphs follow each other line by line and are marked by an indent, as on a notepad */
+.paper-note p:not(.kicker), .step-inner p:not(.kicker) {
+  line-height: var(--rule);
+  margin: 0 -1.3rem 0 -3rem;
+  padding: 0 1.3rem 0 3rem;
+  background: repeating-linear-gradient(180deg, transparent 0 calc(var(--rule) - 1px), var(--rule-ink) calc(var(--rule) - 1px) var(--rule));
+}
+.paper-note p:not(.kicker) + p, .step-inner p:not(.kicker) + p,
+#twin-copy p + p { text-indent: 1.4em; }
+.step-inner p:last-child { margin-bottom: 0; }
+.step-inner .doneness { margin-top: 0.7rem; }
+.stove .paper-note { margin-bottom: 1.1rem; }
+.paper-note .kicker, .step-inner .kicker { margin-left: -0.15rem; }
+
+/* ---------- out of the oven: the last courses are served on a checked tablecloth ---------- */
+
+.slide-table {
+  background:
+    repeating-linear-gradient(90deg, var(--check) 0 26px, transparent 26px 52px),
+    repeating-linear-gradient(0deg, var(--check) 0 26px, transparent 26px 52px),
+    var(--cloth-base);
+}
+.slide-table .slide-inner.wide {
+  max-width: 68rem;
+  display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  gap: 2.2rem; align-items: center;
+}
+.table-head { display: flex; flex-direction: column; align-items: center; gap: 1.6rem; }
+.table-head .paper-note { width: 100%; transform: rotate(-1deg); }
+.table-head .paper-note h2 { font-size: clamp(1.3rem, 2.2vw, 1.6rem); }
+.table-head .paper-note p { font-size: 0.97rem; }
+
+/* the chart is laid on a stitched placemat */
+.placemat {
+  margin: 0; border: 0; border-radius: 16px;
+  padding: 1.2rem 1.2rem 0.9rem;
+  background: var(--surface);
+  box-shadow: 0 18px 32px -20px rgba(0, 0, 0, 0.65);
+  outline: 2px dashed color-mix(in srgb, var(--cloth) 40%, transparent); outline-offset: -8px;
+}
+
+/* plates of the dish, each browned to the warming written on its tent card */
+.plates { display: flex; align-items: center; justify-content: center; gap: 0.9rem; }
+.plates-four { display: grid; grid-template-columns: repeat(2, auto); gap: 0.8rem 1.8rem; }
+.plate-set { display: flex; flex-direction: column; align-items: center; }
+.setting { display: flex; align-items: center; gap: 0.35rem; }
+.plate {
+  --pw: 5.2rem;
+  position: relative; width: var(--pw); height: var(--pw); border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle, #ffffff 0 49%, #ebe3d7 50% 53%, #fdfbf7 54% 67%, #d9cfc1 68% 70%, #f6f1e9 71%);
+  box-shadow: 0 10px 16px -8px rgba(0, 0, 0, 0.55);
+}
+.plate-set.small .plate { --pw: 4.3rem; }
+.plates-pair .plate { --pw: 6.2rem; }
+.plate-set.big .plate { --pw: 16rem; }
+.plate-food { position: relative; z-index: 1; font-size: calc(var(--pw) * 0.47); line-height: 1; }
+.plate .steam { left: 50%; bottom: 55%; width: 70%; height: calc(var(--pw) * 0.6); opacity: 0.75; z-index: 2; }
+.plate .steam i { background: linear-gradient(to top, transparent, rgba(150, 140, 128, 0.55) 40%, transparent); }
+.cutlery { width: 0.75rem; height: 4rem; fill: none; stroke: #9aa3ab; stroke-width: 2.4; stroke-linecap: round; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.25)); }
+.cutlery .blade { fill: #cfd5da; stroke: #8a939b; stroke-width: 1; }
+.plate-set.big .cutlery { width: 1.5rem; height: 11rem; }
+.tent {
+  margin: 0.55rem 0 0; text-align: center;
+  background: var(--note); color: #2b241d;
+  padding: 0.25rem 0.65rem 0.35rem; border-radius: 4px;
+  border-top: 3px solid var(--tent, var(--series-2));
+  box-shadow: 0 6px 10px -7px rgba(0, 0, 0, 0.55);
+  font: 0.72rem/1.25 var(--sans); white-space: nowrap;
+}
+.tent b { display: block; font: 700 1.1rem/1.1 var(--hand); }
+.plate-set.big .tent { font-size: 0.85rem; padding: 0.35rem 0.9rem 0.45rem; }
+.plate-set.big .tent b { font-size: 1.45rem; }
+.saved { margin: 0 0 1.6rem; text-align: center; font-size: 1.15rem; line-height: 1.05; color: var(--series-1); }
+.saved b { font: 1.5rem var(--display); }
+.plates-final { flex-direction: column; gap: 0; }
+.bon { margin: 0.5rem 0 0; font-size: 1.9rem; color: var(--series-2); transform: rotate(-3deg); }
+
+/* the chef's note: the finished plate beside it */
+.table-final {
+  max-width: 62rem;
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  gap: 3rem; align-items: center;
+}
+.table-final .paper-note { transform: rotate(0.8deg); }
+
+@media (max-width: 900px) {
+  .slide-table .slide-inner.wide, .table-final { grid-template-columns: 1fr; gap: 1.4rem; }
+  .paper-note, .step-inner { padding-left: 2.6rem; }
+  .paper-note p:not(.kicker), .step-inner p:not(.kicker) { margin-left: -2.6rem; padding-left: 2.6rem; }
+  .paper-note, .step-inner { background: linear-gradient(90deg, transparent 1.9rem, rgba(214, 74, 60, 0.55) 1.9rem, rgba(214, 74, 60, 0.55) calc(1.9rem + 1.5px), transparent calc(1.9rem + 1.5px)), var(--note); }
+  .plate-set.big .plate { --pw: 11rem; }
+  .plate-set.big .cutlery { height: 7.5rem; }
+}
+@media (max-width: 640px) {
+  .plates-pair .plate { --pw: 4.4rem; }
+  .plates-pair .cutlery { height: 3.2rem; width: 0.6rem; }
+  .plates-pair { gap: 0.5rem; }
+}
+
+/* the kitchen's note is a smaller page from the same pad, so the stove still fits below it */
+/* the same columns as the story and the guess, so the oven window doesn't jump between slides */
+.slide-inner.kitchen {
+  max-width: 80rem; gap: 2.5rem; padding-left: 1.5rem; padding-right: 1.5rem;
+  grid-template-columns: minmax(17rem, 0.75fr) minmax(0, 1.5fr);
+}
+.stove .paper-note {
+  --rule: 1.4rem;
+  padding: 0.85rem 1rem 0.75rem 2.3rem;
+  background:
+    linear-gradient(90deg, transparent 1.6rem, rgba(214, 74, 60, 0.55) 1.6rem, rgba(214, 74, 60, 0.55) calc(1.6rem + 1.5px), transparent calc(1.6rem + 1.5px)),
+    var(--note);
+}
+.stove .paper-note h2 { font-size: 1.4rem; margin-bottom: 0.35rem; }
+.stove .paper-note p:not(.kicker) { font-size: 0.9rem; margin: 0 -1rem 0 -2.3rem; padding: 0 1rem 0 2.3rem; }
+.stove .paper-note .kicker { font-size: 1.2rem; margin-bottom: 0.1rem; }
+.stove .paper-note::before { width: 64px; margin-left: -32px; height: 18px; top: -9px; }
+
+/* ---------- the oven slides: an enamel door with a glass window onto the charts ---------- */
+
+/* the door: the same enamel as the control panel, with a soft sheen */
+.slide-oven {
+  background:
+    linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, 0.08) 38%, transparent 46%),
+    linear-gradient(180deg, var(--enamel-hi), var(--enamel) 45%, var(--enamel-lo));
+}
+
+/* the window: smoked glass in a black printed border and a chrome trim. Inside, the lamp
+   lights the top and the element glows along the bottom, hotter the further in you are.
+   Notes stay outside, taped to the enamel */
+.oven-glass {
+  /* halos around chart text are drawn in the glass color, not the page's */
+  --plane: var(--window); --surface: var(--window);
+  /* land seen through the glass needs a little more weight than on open paper */
+  --grid: var(--window-land);
+  position: relative; isolation: isolate;
+  padding: 14px;
+  border-radius: 20px;
+  background:
+    radial-gradient(70% 45% at 50% 0%, rgba(255, 214, 140, calc(0.08 + var(--lamp) * 0.16)), transparent 70%),
+    radial-gradient(110% 40% at 50% 112%, rgba(255, 100, 35, calc(0.08 + var(--progress) * 0.3)), transparent 70%),
+    var(--window);
+  box-shadow:
+    0 0 0 9px var(--window-frame),
+    0 0 0 11px var(--chrome-lo),
+    0 0 0 12px var(--chrome-hi),
+    0 20px 36px -18px rgba(0, 0, 0, 0.7),
+    inset 0 0 42px rgba(0, 0, 0, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+/* reflections across the glass, over the charts but never in the way of the pointer */
+.oven-glass::after {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(118deg, transparent 8%, rgba(255, 255, 255, 0.13) 13%, rgba(255, 255, 255, 0.03) 19%, transparent 22%),
+    linear-gradient(118deg, transparent 70%, rgba(255, 255, 255, 0.08) 73%, transparent 77%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 30%);
+}
+.kitchen-fig { background: none; border: 0; padding: 0; }
+.kitchen-fig figcaption { margin-top: 1.1rem; }
+.kitchen-fig .oven-glass { padding: 12px 14px 8px; }
+.story { padding-top: 1.6rem; padding-bottom: 1.6rem; }
+/* the diner sits in front of the oven door, overlapping the bottom of the window */
+.story-stage .taster { bottom: -14px; z-index: 5; }
+/* notes taped on the outside of the door lean a little */
+.slide-story .step-inner { transform: rotate(-0.8deg); }
+
+@media (max-width: 900px) {
+  .oven-glass {
+    padding: 8px; border-radius: 14px;
+    box-shadow: 0 0 0 6px var(--window-frame), 0 0 0 7px var(--chrome-lo), 0 0 0 8px var(--chrome-hi),
+      0 14px 24px -14px rgba(0, 0, 0, 0.7), inset 0 0 30px rgba(0, 0, 0, 0.25);
+  }
+  .story-stage .taster { bottom: -8px; }
+}
+
+/* the oven light: the bulb switches the lamp inside every window on and off */
+:root.lamp-on { --lamp: 1; }
+
+
+/* ---------- the corner switch changes with the room ---------- */
+
+.bulb .icon-ice, .bulb .icon-lamp { display: none; }
+body[data-room="fridge"] .bulb .icon-oven, body[data-room="table"] .bulb .icon-oven { display: none; }
+body[data-room="fridge"] .bulb .icon-ice, body[data-room="table"] .bulb .icon-lamp { display: block; }
+body[data-room=""] .bulb { visibility: hidden; }
+.icon-ice .ice-chute { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linejoin: round; }
+.icon-ice .ice-cube { fill: rgba(150, 210, 245, 0.18); stroke: #9fd3f0; stroke-width: 1.6; }
+.icon-ice .ice-shine { fill: none; stroke: #e8f6ff; stroke-width: 1.6; stroke-linecap: round; }
+.icon-ice .ice-drip { fill: var(--ice); }
+.bulb:hover .icon-ice .ice-cube { fill: rgba(150, 210, 245, 0.38); }
+.bulb:active .icon-ice { transform: translateY(2px); }
+.icon-lamp path { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: fill 0.3s, stroke 0.3s; }
+.icon-lamp .lamp-rays { opacity: 0; transition: opacity 0.3s; }
+.icon-lamp .lamp-rays path { stroke: #f0a020; }
+.bulb[aria-pressed="true"] .lamp-bulb { fill: #ffd76a; stroke: #c98500; filter: drop-shadow(0 0 4px rgba(255, 190, 60, 0.9)); }
+.bulb[aria-pressed="true"] .lamp-shade { fill: #2f5b4c; stroke: #c9a25a; }
+.bulb[aria-pressed="true"] .lamp-rays { opacity: 1; }
+
+/* ---------- souvenir magnets on the fridge door ---------- */
+
+/* the art is drawn by magnets.js; the button itself is invisible, only the cut-out shows */
+.souvenir {
+  --w: 100px;
+  position: absolute; z-index: 3;
+  padding: 0; border: 0; background: none;
+  transform: rotate(var(--rot));
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  transition: transform 0.2s;
+}
+.souvenir svg {
+  display: block; width: var(--w); height: auto; overflow: visible;
+  filter: drop-shadow(0 7px 5px rgba(0, 0, 0, 0.5));
+  transition: filter 0.2s;
+}
+.souvenir:hover { transform: rotate(var(--rot)) translateY(-2px) scale(1.04); }
+.souvenir:focus-visible { outline: 2px solid var(--ice); outline-offset: 4px; border-radius: 8px; }
+.souvenir.is-dragging { cursor: grabbing; z-index: 4; transition: none; transform: rotate(0deg) scale(1.08); }
+.souvenir.is-dragging svg { filter: drop-shadow(0 18px 12px rgba(0, 0, 0, 0.55)); }
+.souvenir.is-picked { animation: magnet-pick 0.6s ease; }
+@keyframes magnet-pick {
+  0%, 100% { transform: rotate(var(--rot)); }
+  25% { transform: rotate(calc(var(--rot) - 12deg)) scale(1.12); }
+  55% { transform: rotate(calc(var(--rot) + 9deg)) scale(1.06); }
+  80% { transform: rotate(calc(var(--rot) - 4deg)); }
+}
+.mg-display { font-family: var(--display); }
+.mg-serif { font-family: var(--serif); }
+.mg-hand { font-family: var(--hand); font-weight: 700; }
+/* the charm under the Sydney frame swings on its ring */
+.mg-charm { transform-origin: 50px 112px; animation: charm 2.8s ease-in-out infinite; }
+.souvenir.is-dragging .mg-charm { animation-duration: 0.9s; }
+@keyframes charm { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+
+/* spread round the open parts of the door, clear of the title, the ticket and the photo */
+.s1 { top: 3%; left: 44%; }
+.s2 { bottom: 3%; left: 22%; }
+.s3 { top: 5%; right: 6%; }
+.s4 { bottom: 4%; right: 7%; }
+.s5 { top: 49%; left: 44%; }
+.s6 { bottom: 4%; left: 50%; }
+
+@media (max-width: 640px) {
+  /* a phone's door has room for two, in the top corners */
+  .s2, .s4, .s5, .s6 { display: none; }
+  .s1 { top: 0.4rem; left: 0.3rem; }
+  .s3 { top: 0.4rem; right: 0.9rem; }
+  .souvenir svg { width: calc(var(--w) * 0.6); }
+}
+@media (prefers-reduced-motion: reduce) { .mg-charm { animation: none; } }
+
+/* ---------- the ice dispenser: cubes tumble down the door, bounce, and melt ---------- */
+
+.ice-fall { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.ice { position: absolute; top: -3rem; line-height: 1; animation: ice-fall 1.15s cubic-bezier(0.5, 0, 0.9, 0.6) var(--delay) both; }
+.ice i {
+  display: block; font-style: normal; transform-origin: 50% 100%;
+  filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.4));
+  animation: ice-melt 1.4s ease-in calc(var(--delay) + 2.6s) forwards;
+}
+@keyframes ice-fall {
+  0% { transform: translateY(0) rotate(0deg); }
+  70% { transform: translateY(var(--land)) rotate(var(--spin)); animation-timing-function: ease-out; }
+  84% { transform: translateY(calc(var(--land) - 28px)) rotate(calc(var(--spin) + 25deg)); animation-timing-function: ease-in; }
+  100% { transform: translateY(var(--land)) rotate(calc(var(--spin) + 35deg)); }
+}
+@keyframes ice-melt { to { opacity: 0; transform: scale(0.8, 0.3); } }
+
+/* ---------- the lamp over the table ---------- */
+
+.pendant {
+  position: fixed; top: var(--panel-h); left: 50%; width: 0; z-index: 19; pointer-events: none;
+  opacity: 0; transform: translateY(-40px);
+  transition: opacity 0.4s, transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+body[data-room="table"] .pendant { opacity: 1; transform: none; }
+.pendant-cord { position: absolute; left: -1px; top: 0; width: 2px; height: 24px; background: #0b0908; }
+.pendant-shade {
+  position: absolute; top: 22px; left: -46px; width: 92px; height: 34px;
+  border-radius: 46px 46px 8px 8px / 34px 34px 8px 8px;
+  background: linear-gradient(180deg, #2f5b4c, #17302a 80%);
+  border-bottom: 3px solid #c9a25a;
+  box-shadow: 0 6px 10px -4px rgba(0, 0, 0, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.12);
+}
+.pendant-bulb {
+  position: absolute; top: 52px; left: -13px; width: 26px; height: 13px;
+  border-radius: 0 0 13px 13px; background: #5d554d;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+/* the beam: a soft glow fanning down from the shade, with no hard edges across the charts */
+.pendant::after {
+  content: ""; position: absolute; top: 56px; left: -30vw; width: 60vw; height: calc(100vh - 150px);
+  background: radial-gradient(ellipse 45% 100% at 50% 0%, rgba(255, 214, 150, 0.16), rgba(255, 214, 150, 0.05) 45%, transparent 75%);
+  opacity: 0; transition: opacity 0.4s;
+}
+:root.table-lamp-on .pendant-bulb { background: #fff3c4; box-shadow: 0 0 18px 8px rgba(255, 210, 130, 0.65); }
+:root.table-lamp-on .pendant::after { opacity: 1; }
+/* lamp on: a warm pool of light on the cloth, the edges of the table falling into shadow */
+.slide-table { transition: background-color 0.4s; }
+:root.table-lamp-on .slide-table {
+  background:
+    radial-gradient(ellipse 55% 65% at 50% 38%, rgba(255, 200, 130, 0.16), transparent 70%),
+    radial-gradient(ellipse 85% 95% at 50% 40%, transparent 50%, rgba(0, 0, 0, 0.5)),
+    repeating-linear-gradient(90deg, var(--check) 0 26px, transparent 26px 52px),
+    repeating-linear-gradient(0deg, var(--check) 0 26px, transparent 26px 52px),
+    var(--cloth-base);
+}
+:root.table-lamp-on .slide-table .plate { box-shadow: 0 10px 16px -8px rgba(0, 0, 0, 0.55), 0 0 34px rgba(255, 210, 140, 0.28); }
+:root.table-lamp-on .slide-table .paper-note, :root.table-lamp-on .slide-table .placemat { filter: brightness(1.05) sepia(0.08); }
+
+@media (max-width: 640px) {
+  /* a phone has little headroom: a smaller lamp on a shorter cord */
+  .pendant-cord { height: 6px; }
+  .pendant-shade { top: 4px; left: -30px; width: 60px; height: 20px; border-radius: 30px 30px 6px 6px / 20px 20px 6px 6px; border-bottom-width: 2px; }
+  .pendant-bulb { top: 25px; left: -9px; width: 18px; height: 8px; }
+  .pendant::after { top: 30px; }
+}
+
+/* ---------- smoke off a burning dish: none until well done, thick when burnt ---------- */
+
+.smoke {
+  position: absolute; left: 50%; bottom: 55%; width: 9rem; height: 10rem;
+  transform: translateX(-50%); pointer-events: none; z-index: 2;
+  opacity: clamp(0, calc((var(--cook, 0) - 0.45) * 2.4), 1);
+}
+.smoke i {
+  position: absolute; bottom: 0; left: 35%; width: 32%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(178, 170, 162, 1), rgba(128, 121, 114, 0.75) 45%, transparent 70%);
+  filter: blur(2px); opacity: 0;
+  animation: smoke 3.2s ease-out infinite;
+}
+.smoke i:nth-child(1) { --dx: -70%; animation-delay: 0s; }
+.smoke i:nth-child(2) { --dx: 60%; animation-delay: 0.7s; left: 28%; }
+.smoke i:nth-child(3) { --dx: -20%; animation-delay: 1.4s; left: 42%; }
+.smoke i:nth-child(4) { --dx: 90%; animation-delay: 2.1s; left: 30%; }
+.smoke i:nth-child(5) { --dx: -100%; animation-delay: 2.8s; left: 40%; }
+.smoke i:nth-child(6) { --dx: 30%; animation-delay: 0.35s; left: 46%; }
+.smoke i:nth-child(7) { --dx: -50%; animation-delay: 1.75s; left: 26%; }
+@keyframes smoke {
+  0% { transform: translate(0, 0) scale(0.35); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(var(--dx), -280%) scale(3); opacity: 0; }
+}
+.oven-view .smoke { width: 14rem; height: 16rem; bottom: 50%; }
+.plate .smoke { width: calc(var(--pw) * 1.3); height: calc(var(--pw) * 1.6); bottom: 45%; z-index: 3; }
+/* a burnt dish hazes the whole oven */
+.cavity::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(100% 75% at 50% 30%, rgba(150, 142, 134, 0.6), transparent 78%);
+  opacity: clamp(0, calc((var(--cook, 0) - 0.5) * 1.8), 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smoke i { animation: none; opacity: 0.6; transform: translateY(-60%) scale(1.6); }
+  .souvenir.is-picked { animation: none; }
+}
+
+/* ---------- the cabinet beside the oven: wood doors, a drawer on top, brass pulls ---------- */
+
+/* deck.js sets --split on each oven slide: where the cabinet ends and the oven begins */
+.cabinet { display: none; }
+@media (min-width: 901px) {
+  .slide-oven > :not(.cabinet) { position: relative; z-index: 1; }
+  .cabinet {
+    --wood:
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 7px, rgba(255, 215, 170, 0.035) 7px 9px, transparent 9px 17px),
+      repeating-linear-gradient(92deg, transparent 0 41px, rgba(0, 0, 0, 0.16) 41px 43px, transparent 43px 97px),
+      linear-gradient(90deg, #3e2818, #4b321e 38%, #40291a 72%, #382416);
+    position: absolute; left: 0; top: 0; bottom: 0; z-index: 0;
+    width: var(--split, 0px);
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 14px 12px 28px 14px;
+    background: #1c130c;
+    border-right: 4px solid #0c0805;
+    box-shadow: 10px 0 18px -8px rgba(0, 0, 0, 0.75);
+    pointer-events: none;
+  }
+  .drawer, .cupboard {
+    position: relative; border-radius: 8px; background: var(--wood);
+    box-shadow: inset 0 1px 0 rgba(255, 220, 170, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.4), 0 3px 5px rgba(0, 0, 0, 0.45);
+  }
+  .drawer { flex: 0 0 52px; }
+  .cupboard { flex: 1; }
+  /* the raised panel on the cupboard door */
+  .cupboard::before {
+    content: ""; position: absolute; inset: 18px; border-radius: 6px;
+    box-shadow:
+      inset 0 0 0 2px rgba(0, 0, 0, 0.28),
+      inset 3px 3px 0 2px rgba(255, 220, 170, 0.05),
+      inset -3px -3px 0 2px rgba(0, 0, 0, 0.22);
+  }
+  /* brass: a bar pull on the drawer, a round knob by the cupboard's opening edge */
+  .pull {
+    position: absolute; left: 50%; top: 50%; width: 96px; height: 9px; margin: -4px 0 0 -48px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #f6dc92, #c9962f 55%, #8a6420);
+    box-shadow: 0 4px 4px -1px rgba(0, 0, 0, 0.55);
+  }
+  .pull::before, .pull::after {
+    content: ""; position: absolute; top: 3px; width: 8px; height: 8px; border-radius: 2px;
+    background: #6e4f19;
+  }
+  .pull::before { left: 8px; } .pull::after { right: 8px; }
+  .door-knob {
+    position: absolute; right: 8px; top: 50%; margin-top: -7px; width: 15px; height: 15px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fbe6a6, #c9962f 55%, #7a5718);
+    box-shadow: 0 3px 4px rgba(0, 0, 0, 0.55);
+  }
+  /* the oven's own front starts past the cabinet, a shade lighter, with its side edge lit */
+  .slide-oven {
+    background:
+      linear-gradient(90deg, transparent var(--split, 0px), rgba(255, 255, 255, 0.05) calc(var(--split, 0px) + 1px), transparent calc(var(--split, 0px) + 10px)),
+      linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, 0.08) 38%, transparent 46%),
+      linear-gradient(180deg, var(--enamel-hi), var(--enamel) 45%, var(--enamel-lo));
+  }
+  /* the doneness key gets a dark label of its own so it reads on the wood */
+  .stove .doneness { background: rgba(18, 12, 8, 0.78); border-radius: 8px; padding: 0.45rem 0.6rem; box-shadow: 0 4px 8px -4px rgba(0, 0, 0, 0.6); }
+  /* notes taped to the wood stand off it a little */
+  .slide-oven .paper-note, .slide-story .step-inner { box-shadow: 0 14px 22px -12px rgba(0, 0, 0, 0.7); }
+}
+
+/* ---------- the control panel on a desktop: knob on the left, the clock over the oven ---------- */
+
+@media (min-width: 901px) {
+  .oven-panel .bulb { order: -2; }
+  .dial-wrap { order: -1; }
+  .bar-pick { margin-left: auto; }
+  .dial-hint { right: auto; left: 0; }
+  /* deck.js centres the clock over the oven window on oven slides, over the page elsewhere */
+  .oven-display {
+    position: absolute; top: 50%; margin: 0;
+    left: var(--dx, 50%); width: var(--dw, 30rem); max-width: none;
+    transform: translate(-50%, -50%);
+    transition: left 0.5s ease, width 0.5s ease;
+  }
+}
+@media (min-width: 901px) and (max-width: 1279px) {
+  .bar-pick-label { display: none; }
+}
+
+
+/* ---------- type: notes in handwriting on their ruled lines, numbers like an alarm clock ---------- */
+
+/* DSEG7, a seven-segment font: the digits of a kitchen clock */
+@font-face {
+  font-family: "DSEG7 Classic"; font-weight: 400; font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DSEG7 Classic"; font-weight: 700; font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2") format("woff2");
+}
+
+/* the notes are written by hand, and every line of writing sits on a ruled line */
+.paper-note, .step-inner { font-family: var(--pen); --rule: 1.7rem; }
+.paper-note h2, .step-inner h2 {
+  font-family: var(--pen); font-weight: 700; letter-spacing: 0;
+  font-size: 1.65rem; line-height: 1.15; margin-bottom: 0.4rem;
+}
+.paper-note p:not(.kicker), .step-inner p:not(.kicker) {
+  font-size: 1.04rem;
+  /* the rule falls just under the baseline of each line of handwriting */
+  background-position: 0 var(--rule-shift, -0.4rem);
+}
+.paper-note b, .step-inner b { font-weight: 700; }
+.step-inner .doneness, .tent, .tent span { font-family: var(--pen); }
+.tent { font-size: 0.82rem; }
+
+/* numbers on a display, never on paper: the oven clock, the timer, the slide counter, axes */
+.led-count, .hero-number #hero-val, .timer-label output, .stage-year { font-family: var(--clock); }
+.led-count { font-size: 1.1rem; letter-spacing: 0.02em; }
+.oven-view .hero-number { font-size: 1.9rem; }
+.timer-label output { font-size: 1.05rem; padding: 0.2rem 0.55rem; }
+.stage-year { font-size: 22px; }
+
+/* charts: tick numbers are clock digits, the labels written on in grease pencil */
+.axis text { font-family: var(--clock); font-size: 10px; letter-spacing: 0; }
+.mark-label, .note, .split-label, .twin-label, .stage-title, .legend { font-family: var(--pen); }
+.mark-label, .note { font-size: 13.5px; }
+.split-label { font-size: 12.5px; letter-spacing: 0; }
+.stage-title { font-size: 15px; }
+.legend { font-size: 0.95rem; }
+
+/* ---------- the notes sit on the cupboard door, below the drawer, inside its edges ---------- */
+
+@media (min-width: 901px) {
+  .slide-oven .story-cards, .slide-oven .guess-side, .slide-oven .stove {
+    align-self: start;
+    margin: 66px 30px 0 16px;
+  }
+  .slide-oven .stove { margin-top: 64px; }
+  /* the kitchen's column is the fullest, so its note and stove pack a little tighter */
+  #kitchen .stove .paper-note { margin-bottom: 0.8rem; padding-top: 0.8rem; padding-bottom: 0.7rem; }
+  #kitchen .stove .paper-note h2 { font-size: 1.3rem; margin-bottom: 0.1rem; }
+  #kitchen .stove-panel { padding: 10px 14px 12px; }
+  #kitchen .knob-field { margin-bottom: 0.4rem; gap: 0.3rem 0.8rem; }
+  #kitchen .timer { padding-top: 0.6rem; }
+}
+
+/* ---------- the speaker: kitchen sounds on or off ---------- */
+
+.sound-btn {
+  flex: none; width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center; padding: 0; cursor: pointer;
+  background: linear-gradient(180deg, var(--enamel-hi), var(--enamel-lo));
+  border: 1px solid color-mix(in srgb, var(--enamel-lo) 60%, #000 15%);
+}
+.sound-btn:focus-visible { outline: 2px solid var(--series-2); outline-offset: 3px; }
+.sound-btn svg { width: 20px; height: 20px; fill: none; stroke: var(--ink-2); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.sound-btn .spk { fill: var(--ink-2); }
+.sound-btn .spk-off { display: none; stroke: var(--series-2); }
+.sound-btn[aria-pressed="false"] .spk-waves { display: none; }
+.sound-btn[aria-pressed="false"] .spk-off { display: inline; }
+.sound-btn:hover svg { stroke: var(--ink); }
+/* the narrower column on the cupboard door: keep the guess buttons to one line each */
+.guess-side .guess-actions { gap: 0.7rem; flex-wrap: wrap; }
+.guess-side .guess-actions .btn { white-space: nowrap; padding-left: 0.95rem; padding-right: 0.95rem; font-size: 0.92rem; }
+.guess-side .guess-actions .btn-link { white-space: nowrap; font-size: 0.9rem; }
+@media (max-width: 640px) {
+  /* a phone's panel: bulb, counter, knob, city and speaker all on one row */
+  .oven-panel { gap: 0.45rem; padding: 0 0.55rem; }
+  .oven-display { flex: 0 0 auto; padding: 0.35rem 0.5rem; }
+  .oven-display .led-label { display: none; }
+  .led-count { font-size: 0.95rem; }
+  .bar-pick .pill-select select { max-width: 7.4rem; }
+  .sound-btn { width: 32px; height: 32px; }
+  .sound-btn svg { width: 18px; height: 18px; }
 }

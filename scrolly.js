@@ -1,8 +1,11 @@
-// The scroll story. It follows whichever city the reader picked (state.city), so the
-// copy in steps 0 to 2 and the stage are rebuilt whenever that changes.
+// The story: seven recipe steps around one stage, moved by the deck (deck.js calls goTo).
+// It follows whichever city the reader picked (state.city), so the copy and the stage are
+// rebuilt whenever that changes.
 
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let S = null, curStep = -1, yearTimer = null, heroTimer = null;
+// the fire sounds under the guess oven and under step 2 of the story
+let heroFire = null, stageFire = null;
 
 const isFocus = c => c.city === state.city;
 const ordinal = n => n + ({ 1: "st", 2: "nd", 3: "rd" }[(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || "th");
@@ -11,13 +14,18 @@ function buildStage() {
   const box = d3.select("#stage");
   box.selectAll("*").remove();
   const w = box.node().getBoundingClientRect().width || 640;
-  const h = Math.max(420, Math.min(560, Math.round(innerHeight * 0.62)));
+  // the deck's top bar and nav take about 120px; on a phone the card sits under the stage
+  const h = innerWidth <= 900
+    ? Math.max(400, Math.round(innerHeight * 0.5))
+    : Math.max(400, Math.min(560, Math.round(innerHeight - 205)));   // room for the oven window's frame
   const svg = box.append("svg").attr("viewBox", `0 0 ${w} ${h}`);
 
   const land = { type: "FeatureCollection", features: D.world.features };
   const proj = d3.geoNaturalEarth1().fitExtent([[10, 46], [w - 10, h - 24]], land);
 
-  const pad = { t: 44, r: 92, b: 30, l: 104 };
+  // wide stages put each city's dish beside its name, which needs a little more room
+  const withDish = w >= 520;
+  const pad = { t: 44, r: 92, b: 50, l: withDish ? 124 : 104 };
   const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
   const max = d3.max(D.cities, c => c.end);
   // the axis reaches the hottest single model, so step 6's bars fit without a rescale
@@ -31,10 +39,38 @@ function buildStage() {
 
   const gAxis = svg.append("g").attr("class", "stage-axis").attr("opacity", 0)
     .attr("transform", `translate(${pad.l},${pad.t})`);
+  // doneness bands behind the ranked dots, named under the axis where there is room
+  const binEdges = [0, ...WARM_BINS, Infinity].map(v => Math.min(v, x.domain()[1]));
+  const bands = d3.pairs(binEdges).map(([a, b], i) => ({ a, b, i })).filter(d => d.b > d.a);
+  gAxis.append("g").selectAll("rect").data(bands).join("rect")
+    .attr("class", "done-band")
+    .attr("x", d => x(d.a)).attr("width", d => x(d.b) - x(d.a))
+    .attr("y", -4).attr("height", ih + 4)
+    .attr("fill", d => color(d.a)).attr("opacity", d => d.i % 2 ? 0.1 : 0.05);
+  if (x(2) - x(0) >= 70)
+    gAxis.append("g").selectAll("text").data(bands).join("text")
+      .attr("class", "done-label").attr("text-anchor", "middle")
+      .attr("x", d => x((d.a + d.b) / 2)).attr("y", ih + 42)
+      .text(d => DONENESS[d.i]);
   gAxis.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`)
-    .call(d3.axisBottom(x).ticks(5).tickFormat(v => v + "°"));
+    .call(d3.axisBottom(x).ticks(5).tickFormat(v => v + "°"))
+    .call(a => a.select(".domain").remove());
+  // the axis is a meat thermometer: a tube colored by doneness, its bulb at zero
+  const probe = gAxis.append("g").attr("class", "probe").attr("transform", `translate(0,${ih})`);
+  probe.append("rect").attr("class", "probe-tube").attr("x", -6).attr("y", -4)
+    .attr("width", x.range()[1] + 10).attr("height", 8).attr("rx", 4);
+  probe.selectAll("rect.probe-fill").data(bands).join("rect").attr("class", "probe-fill")
+    .attr("x", d => x(d.a)).attr("width", d => x(d.b) - x(d.a)).attr("y", -2).attr("height", 4)
+    .attr("fill", d => color(d.a));
+  probe.append("circle").attr("class", "probe-bulb").attr("cx", -6).attr("r", 7).attr("fill", color(0));
 
   const gArc = svg.append("g").attr("opacity", 0);
+  // the reader's dish rides on their city's dot while it heats (steps 0 to 2)
+  const fp = proj([focusCity().lon, focusCity().lat]);
+  const dish = svg.append("text").attr("class", "stage-dish").attr("text-anchor", "middle")
+    .attr("x", fp[0]).attr("y", fp[1] - 14).attr("opacity", 0)
+    .style("font-size", w < 520 ? "22px" : null)
+    .text(dishOf(state.city)[0]);
   const ring = gArc.append("circle").attr("class", "pulse-ring").attr("r", 14);
   const arc = gArc.append("path").attr("class", "twin-arc").attr("stroke", css("--ramp-3"));
   const twinDot = gArc.append("circle").attr("class", "twin-dot").attr("r", 7)
@@ -59,7 +95,8 @@ function buildStage() {
     gNote4.append("text").attr("class", "note note-strong halo")
       .attr("x", x(c.end) + 11).attr("y", rowY(c)).attr("dy", "0.33em")
       .text(`+${c.end.toFixed(1)}°`);
-  noteText(gNote4, iw, rowY(D.cities.at(-4)), [
+  // on a phone the chart is too narrow for this note to clear the dots
+  if (iw > 300) noteText(gNote4, iw, rowY(D.cities.at(-4)), [
     `${(hot.end / cold.end).toFixed(1)}× apart,`,
     "inside one average"
   ], "end");
@@ -117,8 +154,13 @@ function buildStage() {
   };
   const lowX = c => pad.l + x(c.low);
 
+  const cool = css("--series-1");
+  svg.append("defs").append("marker").attr("id", "cool-arrow")
+    .attr("viewBox", "0 0 8 8").attr("refX", 7).attr("refY", 4)
+    .attr("markerWidth", 6).attr("markerHeight", 6).attr("orient", "auto")
+    .append("path").attr("d", "M0,0L8,4L0,8Z").attr("fill", cool);
   const links = gLink.selectAll("line").data(D.cities, c => c.city).join("line")
-    .attr("stroke", css("--grid")).attr("stroke-width", 2).attr("stroke-linecap", "round");
+    .attr("stroke", d3.interpolateRgb(css("--grid"), cool)(0.45)).attr("stroke-width", 2).attr("stroke-linecap", "round");
   const lows = gLow.selectAll("circle").data(D.cities, c => c.city).join("circle")
     .attr("r", 5).attr("fill", css("--series-1"))
     .attr("stroke", css("--surface")).attr("stroke-width", 1.5);
@@ -128,7 +170,7 @@ function buildStage() {
     .attr("cx", c => pos.map(c)[0]).attr("cy", c => pos.map(c)[1])
     .attr("r", 6).attr("fill", c => color(c.end)).attr("opacity", 0)
     .on("mousemove", (ev, c) => showTip(ev,
-      `<b>${c.city}</b>, ${c.country}<br>warming <b>${c.end.toFixed(1)}°</b> by 2100` +
+      `<b>${c.city}</b>, ${c.country}<br>warming <b>${c.end.toFixed(1)}°</b> by 2100, ${donenessOf(c.end)}` +
       `<br>models: ${c.mlo.toFixed(1)}° to ${c.mhi.toFixed(1)}°`))
     .on("mouseleave", hideTip);
 
@@ -136,14 +178,18 @@ function buildStage() {
     .attr("class", c => "mark-label" + (isFocus(c) ? " is-focus" : ""))
     .attr("text-anchor", "end").attr("dy", "0.33em")
     .attr("x", pad.l - 10).attr("y", c => pad.t + yb(c.city) + yb.bandwidth() / 2)
-    .text(c => c.city);
+    .style("font-size", yb.step() < 13 ? "10.5px" : null)
+    .text(c => withDish ? `${c.city} ${dishOf(c.city)[0]}` : c.city);
 
   // high enough that step 4's "30-city average" note fits underneath it
   const title = svg.append("text").attr("class", "stage-title").attr("x", 10).attr("y", 18);
+  // on a narrow stage the readout drops under the title instead of sharing its line
+  const narrow = w < 520;
   const bigYear = svg.append("text").attr("class", "stage-year")
-    .attr("x", w - 10).attr("y", 34).attr("text-anchor", "end").attr("opacity", 0);
+    .attr("x", w - 10).attr("y", narrow ? 48 : 34).attr("text-anchor", "end").attr("opacity", 0)
+    .style("font-size", narrow ? "20px" : null);
 
-  S = { svg, w, h, proj, color, x, yb, pad, pos, lowX, max,
+  S = { svg, w, h, proj, color, x, yb, pad, pos, lowX, max, dish,
         gLand, gAxis, gArc, ring, arc, twinDot, twinText, gLink, gLow, gRange, gDots, gNames,
         gNote4, gNote5, gNote6, links, lows, ranges, ticks, dots, names, title, bigYear };
 }
@@ -194,6 +240,7 @@ const STEPS = [
       yearTimer = d3.timer(() => {
         const k = Math.min(1, (Date.now() - t0) / span);
         S.bigYear.text(`${Math.round(yr(k))}   +${i(k).toFixed(1)}°`);
+        S.dish.style("--cook", cookOf(i(k)).toFixed(3));
         S.dots.filter(isFocus).attr("fill", S.color(i(k)));
         if (k === 1) { yearTimer.stop(); yearTimer = null; }
       });
@@ -266,7 +313,9 @@ const STEPS = [
         .attr("cx", c => S.pos.rank(c)[0]).attr("cy", c => S.pos.rank(c)[1])
         .attr("r", c => isFocus(c) ? 8 : 5).attr("fill", c => S.color(c.end)).attr("opacity", 1);
       S.lows.attr("cx", c => S.lowX(c)).attr("cy", c => S.pos.rank(c)[1]);
-      S.links.attr("x1", c => S.lowX(c)).attr("x2", c => S.pos.rank(c)[0])
+      // the arrow runs from the high-emissions dot back to the low one: turning the heat down
+      S.links.attr("x1", c => S.pos.rank(c)[0]).attr("x2", c => S.lowX(c) + 6)
+        .attr("marker-end", c => S.pos.rank(c)[0] - S.lowX(c) > 14 ? "url(#cool-arrow)" : null)
         .attr("y1", c => S.pos.rank(c)[1]).attr("y2", c => S.pos.rank(c)[1]);
       S.gLink.transition().duration(dur(600)).attr("opacity", 1);
       S.gLow.transition().delay(dur(200)).duration(dur(600)).attr("opacity", 1);
@@ -309,6 +358,14 @@ function goTo(i) {
   S.gNote5.transition().delay(i === 5 ? dur(700) : 0).duration(dur(400)).attr("opacity", i === 5 ? 1 : 0);
   S.gNote6.transition().delay(i === 6 ? dur(1200) : 0).duration(dur(400)).attr("opacity", i === 6 ? 1 : 0);
   S.gRange.transition().duration(dur(i === 6 ? 200 : 300)).attr("opacity", i === 6 ? 1 : 0);
+  // raw while preheating, cooked once the clock has run, gone once the other cities arrive
+  if (i !== 1) S.dish.style("--cook", i === 0 ? 0 : cookOf(focusCity().end).toFixed(3));
+  S.dish.transition().duration(dur(400)).attr("opacity", i <= 2 ? 1 : 0);
+  document.querySelector(".taster")?.classList.toggle("is-on", i === 2);
+  // sounds: the dish roars as the clock runs in step 2, and the diner tucks in at step 3
+  if (stageFire) { stageFire.stop(); stageFire = null; }
+  if (i === 1) stageFire = sfx.fire(3, 0.4 + 0.6 * cookOf(focusCity().end));
+  if (i === 2) sfx.chomp();
 }
 
 // rebuild the stage and replay the current step, e.g. after a resize or a new city
@@ -333,21 +390,37 @@ function fillCopy() {
   set(".js-mrange", `${f(c.mlo)} to ${f(c.mhi)} degrees`);
 
   document.getElementById("twin-copy").innerHTML = !c.noMatch
-    ? `<p>So here is another way to say it.</p>
+    ? `<p>Degrees are hard to taste. So compare it with a city you might know.</p>
        <p>By 2100, ${c.city} will have roughly the <span class="term" data-term="twin">climate</span> that <b>${t.city}</b> has today.</p>`
     : c.hotter
-      ? `<p>So here is another way to say it. Except that for ${c.city}, there isn't a <span class="term" data-term="twin">climate twin</span>.</p>
+      ? `<p>Degrees are hard to taste, so we looked for a city that tastes like ${c.city} in 2100. There isn't a <span class="term" data-term="twin">climate twin</span>.</p>
          <p>By 2100 it will be <b>hotter than any city on this map is today</b>. The closest, ${t.city}, is still ${f(c.twinErr)} degrees cooler.</p>`
-      : `<p>So here is another way to say it. Except that for ${c.city}, there isn't a good <span class="term" data-term="twin">climate twin</span>.</p>
+      : `<p>Degrees are hard to taste, so we looked for a city that tastes like ${c.city} in 2100. There isn't a good <span class="term" data-term="twin">climate twin</span>.</p>
          <p>By 2100 it will have <b>a climate no city on this map has today</b>. The nearest, ${t.city}, is ${f(c.twinErr)} degrees off.</p>`;
+
+  // the diner in the taste test says what the 2100 dish tastes like
+  const say = !c.noMatch ? ["Mmm… tastes like", `${t.city}!`]
+    : c.hotter ? ["Hot! Hotter than", "anywhere now!"] : ["Hmm… tastes like", "nowhere today"];
+  const bubble = document.getElementById("taster-say");
+  if (bubble) {
+    bubble.querySelector(".taster-mmm").textContent = say[0];
+    const twin = bubble.querySelector(".taster-twin");
+    twin.textContent = say[1];
+    twin.style.fontSize = say[1].length > 11 ? "12.5px" : null;
+  }
+  const plate = document.getElementById("taster-dish");
+  if (plate) {
+    plate.textContent = dishOf(c.city)[0];
+    plate.style.setProperty("--cook", cookOf(c.end).toFixed(3));
+  }
 
   const rank = D.cities.indexOf(c) + 1;
   document.getElementById("rank-copy").innerHTML =
-    `<b>${c.city}</b> is the ringed dot, ${rank === 1 ? "the fastest" : `the ${ordinal(rank)} fastest`} warming of the thirty.` +
+    `<b>${c.city}</b> is the ringed dot: ${donenessOf(c.end)}, ${rank === 1 ? "the fastest" : `the ${ordinal(rank)} fastest`} warming of the thirty.` +
     (guess != null ? " The short line on its row is your guess." : "");
 
   document.getElementById("takeaway-you").innerHTML =
-    `For ${c.city}, the answer is <b>+${f(c.end)}°</b> if emissions stay high and <b>+${f(c.low)}°</b> if they fall.` +
+    `${dishOf(c.city)[0]} For ${c.city} and its ${dishName(c.city)}: <b>+${f(c.end)}°</b> (${donenessOf(c.end)}) if the heat stays high, <b>+${f(c.low)}°</b> (${donenessOf(c.low)}) if we turn it down.` +
     (guess != null ? ` You guessed +${f(guess)}°.` : "") +
     (c.noMatch && c.hotter
       ? " On the high path it ends the century hotter than anywhere on this map is now."
@@ -359,34 +432,76 @@ function refreshStory() {
   rebuildStage();
 }
 
-function playHero() {
+// The oven on the guess slide. Until the reader has guessed for this city it only preheats:
+// today's temperature, the dish raw, the 2100 reading kept back so it does not give away the
+// answer. Once there is a guess it cooks to 2100.
+// instant: jump to the finished state (a theme switch, a guess made on another slide)
+function playHero(instant = false) {
   const f = focusCity();
   if (!f) return;
   const val = document.getElementById("hero-val");
   const when = document.getElementById("hero-when");
-  const wash = d3.select("#hero-wash");
-  const plane = css("--plane");
-  const warm = d3.interpolateRgb(plane, css("--ramp-1"))(0.42);
-  const heat = d3.interpolateRgb(plane, warm);
-
-  const paint = col => {
-    const fade = d3.interpolateRgb(col, plane);
-    wash.style("background", `linear-gradient(180deg, ${col} 0%, ${col} 26%, ` +
-      `${fade(0.2)} 45%, ${fade(0.45)} 61%, ${fade(0.7)} 76%, ${fade(0.88)} 88%, ${plane} 100%)`);
+  const root = document.documentElement.style;
+  const done = document.getElementById("hero-done");
+  // how brown the dish gets, on the page's one browning scale
+  const cookTo = cookOf(f.end);
+  const food = document.getElementById("dish-food");
+  // the dish browns, and the cavity around it fills with smoke once it starts to burn
+  const cavity = document.getElementById("cavity");
+  const cook = k => {
+    const v = (k * cookTo).toFixed(3);
+    food?.style.setProperty("--cook", v);
+    cavity?.style.setProperty("--cook", v);
+  };
+  const note = document.getElementById("ticket-note");
+  const serve = () => {
+    done.innerHTML = `<i style="background:${warmColor()(f.end)}"></i>` +
+      `+${f.end.toFixed(1)}° · <b>${donenessOf(f.end)}</b>`;
+    done.classList.add("is-on");
+    if (note) note.textContent = `“Comes out ${donenessOf(f.end)}.”`;
   };
 
   if (heroTimer) { heroTimer.stop(); heroTimer = null; }
-  if (REDUCED) {
+  if (heroFire) { heroFire.stop(); heroFire = null; }
+  const readout = document.querySelector(".oven-view .readout");
+
+  if (!state.guesses.has(f.city)) {
+    val.textContent = f.today.toFixed(1);
+    when.textContent = "today · preheating";
+    readout?.classList.add("is-preheat");
+    cook(0);
+    done.innerHTML = `<i class="q">?</i>Raw for now`;
+    done.classList.add("is-on");
+    if (note) note.textContent = "“How done will it come out?”";
+    // the element warms up to a low glow, which is all a preheat shows
+    const t0 = Date.now(), span = REDUCED || instant ? 0 : 1400;
+    heroTimer = d3.timer(() => {
+      const k = span ? Math.min(1, (Date.now() - t0) / span) : 1;
+      root.setProperty("--heat", (0.28 * d3.easeCubicOut(k)).toFixed(3));
+      if (k === 1) { heroTimer.stop(); heroTimer = null; }
+    });
+    return;
+  }
+  readout?.classList.remove("is-preheat");
+
+  if (REDUCED || instant) {
     val.textContent = f.future.toFixed(1);
     when.textContent = "2100, high emissions";
-    paint(warm);
+    root.setProperty("--heat", 1);
+    cook(1);
+    serve();
     return;
   }
 
   val.textContent = f.today.toFixed(1);
   when.textContent = "today";
-  paint(plane);
+  root.setProperty("--heat", 0.28);
+  cook(0);
+  done.classList.remove("is-on");
+  if (note) note.textContent = "“How done will it come out?”";
 
+  // the oven roars up as it cooks, harder for a dish headed for burnt
+  heroFire = sfx.fire(3.7, 0.4 + 0.6 * cookTo);
   const temp = d3.interpolateNumber(f.today, f.future);
   const yr = d3.interpolateNumber(2025, 2100);
   const HOLD = 900, RUN = 2800;
@@ -399,9 +514,11 @@ function playHero() {
     const eased = d3.easeCubicInOut(k);
     val.textContent = temp(eased).toFixed(1);
     when.textContent = Math.round(yr(eased));
-    paint(heat(eased));
+    root.setProperty("--heat", (0.28 + 0.72 * eased).toFixed(3));
+    cook(eased);
     if (k === 1) {
       when.textContent = "2100, high emissions";
+      serve();
       heroTimer.stop();
       heroTimer = null;
     }
@@ -421,19 +538,6 @@ function initScrolly() {
   playHero();
   buildStage();
   cityHooks.push(() => { refreshStory(); playHero(); });
-
-  const steps = [...document.querySelectorAll(".step")];
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      steps.forEach(el => el.classList.toggle("is-active", el === e.target));
-      goTo(+e.target.dataset.step);
-    });
-  }, { rootMargin: "-45% 0px -45% 0px", threshold: 0 });
-
-  steps.forEach(el => obs.observe(el));
-  if (steps[0]) steps[0].classList.add("is-active");
-  goTo(0);
 
   let t;
   addEventListener("resize", () => {

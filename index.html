@@ -3,216 +3,514 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How Much Will Your City Warm?</title>
+<title>How Well Done Will Your City Be?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Kalam:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Share+Tech+Mono&family=Shrikhand&display=swap">
 <link rel="stylesheet" href="style.css">
+<script>
+  // the oven light and the table lamp remember whether they were left on
+  try {
+    if (localStorage.getItem("oven-lamp") === "on") document.documentElement.classList.add("lamp-on");
+    if (localStorage.getItem("table-lamp") === "on") document.documentElement.classList.add("table-lamp-on");
+  } catch (e) {}
+</script>
 </head>
-<body>
+<body data-slide="cover">
 
-<header class="hero" id="hero">
-  <div class="hero-wash" id="hero-wash"></div>
-  <div class="hero-inner">
-    <p class="hero-kicker">
-      Average temperature in
-      <label class="kicker-pick"><span class="sr-only">Choose a city</span><select id="hero-pick" class="city-pick"></select></label>
-      <span class="pick-hint" id="pick-hint" aria-hidden="true">← change city</span>
-    </p>
-    <p class="hero-number"><span id="hero-val">18.6</span><span class="hero-deg">°C</span></p>
-    <p class="hero-when" id="hero-when">today</p>
-    <h1>The world warms by one number. Your city warms by another.</h1>
-    <p class="subtitle">Under the <span class="term" data-term="ssp585">high emissions pathway</span>, Cape Town ends the century about 3 degrees warmer. Tehran ends it about 7.5. Both are hidden inside one average.</p>
-    <p class="hero-cue">Choose from thirty cities at the top, or scroll to start</p>
+<header class="oven-panel">
+  <!-- the corner switch does a different job in each room: ice in the fridge, the light in
+       the oven, the lamp over the table. main.js swaps its label, CSS swaps its icon -->
+  <button type="button" class="bulb" id="bulb" aria-label="Oven light">
+    <svg class="icon-oven" viewBox="0 0 32 32" aria-hidden="true">
+      <g class="bulb-rays"><path d="M16 1.5v3M5.4 5.9l2.1 2.1M26.6 5.9l-2.1 2.1M1.5 16h3M27.5 16h3"/></g>
+      <path class="bulb-glass" d="M16 7a8 8 0 0 0-4.6 14.5c.8.6 1.3 1.5 1.3 2.5v.8h6.6V24c0-1 .5-1.9 1.3-2.5A8 8 0 0 0 16 7z"/>
+      <path class="bulb-filament" d="M13.5 19.5l1.3-4 1.2 2.5 1.2-2.5 1.3 4"/>
+      <path class="bulb-base" d="M12.7 26.4h6.6M13.3 28.6h5.4"/>
+    </svg>
+    <svg class="icon-ice" viewBox="0 0 32 32" aria-hidden="true">
+      <path class="ice-chute" d="M9 3h14v5H9z"/>
+      <rect class="ice-cube" x="9.5" y="12" width="13" height="13" rx="3" transform="rotate(-14 16 18.5)"/>
+      <path class="ice-shine" d="M12.6 15.6l3.6-.9"/>
+      <path class="ice-drip" d="M24.5 25.5c0 1.2-.8 2-1.8 2s-1.8-.8-1.8-2c0-1 1.8-3.2 1.8-3.2s1.8 2.2 1.8 3.2z"/>
+    </svg>
+    <svg class="icon-lamp" viewBox="0 0 32 32" aria-hidden="true">
+      <path class="lamp-cord" d="M16 1v8"/>
+      <path class="lamp-shade" d="M6 20c0-6 4.5-11 10-11s10 5 10 11z"/>
+      <path class="lamp-bulb" d="M13 20a3 3 0 0 0 6 0z"/>
+      <g class="lamp-rays"><path d="M8 25l-2 3M16 26v4M24 25l2 3"/></g>
+    </svg>
+  </button>
+  <div class="oven-display" aria-live="polite">
+    <span class="led led-count" id="deck-count">01/17</span>
+    <span class="led led-label" id="deck-label">Cover</span>
   </div>
+  <div class="dial-wrap">
+    <span class="dial-hint hand" aria-hidden="true">↑ turn the knob to start</span>
+    <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Slide. Click or press the down arrow for the next slide"
+         aria-valuemin="1" aria-valuemax="17" aria-valuenow="1">
+      <svg class="dial-ticks" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+      <span class="dial-cap"><span class="dial-pointer"></span></span>
+    </div>
+    <div class="dial-arrows">
+      <button type="button" class="dial-btn" id="deck-prev" aria-label="Previous slide"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 6.5 6 2l4.5 4.5"/></svg></button>
+      <button type="button" class="dial-btn" id="deck-next" aria-label="Next slide"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></button>
+    </div>
+  </div>
+  <label class="bar-pick">
+    <span class="bar-pick-label">Cooking</span>
+    <span class="pill-select"><select class="city-pick" id="bar-pick" aria-label="Choose a city"></select></span>
+  </label>
+  <!-- kitchen sounds on or off; the page remembers -->
+  <button type="button" class="sound-btn" id="sound" aria-label="Kitchen sounds" aria-pressed="true" title="Sound on">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="spk" d="M3.5 9h4l5-4v14l-5-4h-4z"/>
+      <path class="spk-waves" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>
+      <path class="spk-off" d="M16 9.5l5 5M21 9.5l-5 5"/>
+    </svg>
+  </button>
 </header>
+<div class="oven-handle" aria-hidden="true"><i></i></div>
+<!-- at the table a lamp hangs over the plates; the corner switch turns it on -->
+<div class="pendant" aria-hidden="true"><i class="pendant-cord"></i><span class="pendant-shade"></span><span class="pendant-bulb"></span></div>
 
-<main>
+<main class="deck oven-window" id="deck">
 
-  <section class="intro">
-    <p>Climate goals come as one number. The Paris Agreement aims to keep global warming well below <span class="term" data-term="paris">2 degrees, ideally 1.5</span>, and every headline repeats it.</p>
-    <p>But nobody lives in the global average. In the same <span class="term" data-term="ssp585">high emissions future</span>, some of the thirty cities here <span class="term" data-term="warming">warm</span> by about 3 degrees and others by more than 7.</p>
-    <p>So the question that matters is not how much the world warms. It is how much your city does, and how much of that cutting emissions would spare it.</p>
-  </section>
+  <!-- cover -->
+  <section class="slide slide-cover is-current" id="cover" data-label="The fridge">
+    <!-- the closed fridge door: souvenir magnets, the order, a photo of tonight's dish. It swings open onto the ingredients -->
+    <div class="fridge-handle" aria-hidden="true"></div>
+    <!-- souvenir magnets from six of the thirty cities: drag them around the door, or tap one to cook that city -->
+    <button type="button" class="souvenir s1" data-city="New York" style="--rot:-10deg" aria-label="Souvenir magnet from New York. Tap to cook New York, or drag it around the door" title="Drag me, or tap to cook New York"></button>
+    <button type="button" class="souvenir s2" data-city="Tokyo" style="--rot:8deg" aria-label="Souvenir magnet from Tokyo. Tap to cook Tokyo, or drag it around the door" title="Drag me, or tap to cook Tokyo"></button>
+    <button type="button" class="souvenir s3" data-city="Paris" style="--rot:12deg" aria-label="Souvenir magnet from Paris. Tap to cook Paris, or drag it around the door" title="Drag me, or tap to cook Paris"></button>
+    <button type="button" class="souvenir s4" data-city="Sydney" style="--rot:-7deg" aria-label="Souvenir magnet from Sydney. Tap to cook Sydney, or drag it around the door" title="Drag me, or tap to cook Sydney"></button>
+    <button type="button" class="souvenir s5" data-city="Cairo" style="--rot:-12deg" aria-label="Souvenir magnet from Cairo. Tap to cook Cairo, or drag it around the door" title="Drag me, or tap to cook Cairo"></button>
+    <button type="button" class="souvenir s6" data-city="Reykjavik" style="--rot:6deg" aria-label="Souvenir magnet from Reykjavik. Tap to cook Reykjavik, or drag it around the door" title="Drag me, or tap to cook Reykjavik"></button>
+    <div class="slide-inner cover-grid">
+      <div class="cover-text">
+        <p class="hand recipe-no">Recipe No. 2100</p>
+        <h1>How well done will your city be?</h1>
 
-  <section class="guess" id="guess">
-    <h2>First, a guess</h2>
-    <p>If emissions stay high, how much warmer will <b class="js-city">San Diego</b> be by the end of the century?</p>
-    <figure class="guess-fig">
-      <div id="chart-guess" class="chart"></div>
-      <div class="guess-actions">
-        <button type="button" id="guess-go" class="btn" disabled>Lock in my guess</button>
-        <button type="button" id="guess-skip" class="btn-link">Skip, just show me</button>
+        <!-- the city picker is a kitchen order ticket, held on the door by a magnet -->
+        <div class="ticket">
+          <p class="ticket-head"><span>Order #2100</span><span>Table for 1 city</span></p>
+          <div class="ticket-row">
+            <span class="ticket-key">City</span>
+            <span class="pill-select kicker-pick"><select id="hero-pick" class="city-pick" aria-label="Choose a city"></select></span>
+            <span class="pick-hint hand" id="pick-hint" aria-hidden="true">← pick yours</span>
+          </div>
+          <p class="ticket-row"><span class="ticket-key">Dish</span><b id="dish-name">California burrito</b></p>
+          <p class="ticket-row"><span class="ticket-key">Heat</span><b>High, until 2100</b></p>
+          <p class="ticket-row"><span class="ticket-key">Cook</span><b>4 ovens (<span class="term" data-term="model">climate models</span>)</b></p>
+          <p class="ticket-foot hand" id="ticket-note">“How done will it come out?”</p>
+        </div>
+
+        <button type="button" class="btn btn-start" data-go="next">Open the fridge →</button>
       </div>
-      <p class="guess-result" id="guess-result" aria-live="polite"></p>
-    </figure>
-  </section>
 
-  <section class="scrolly">
-    <div class="scrolly-graphic">
-      <div id="stage" class="chart"></div>
-    </div>
-
-    <div class="scrolly-steps">
-      <div class="step" data-step="0"><div class="step-inner">
-        <p>This is <span class="js-city">San Diego</span>. Today it averages <b class="js-today">18.6 degrees</b>.</p>
-        <p>That number has been roughly steady for as long as anyone there has been alive.</p>
-      </div></div>
-
-      <div class="step" data-step="1"><div class="step-inner">
-        <p>Run the clock forward to 2100 under high emissions and it reaches <b class="js-future">23.0 degrees</b>.</p>
-        <p>That is <span class="js-warm">4.4</span> degrees of warming. Written down, it is a small number. It is very hard to feel.</p>
-      </div></div>
-
-      <div class="step" data-step="2"><div class="step-inner" id="twin-copy">
-        <p>So here is another way to say it.</p>
-        <p>By 2100, San Diego will have roughly the climate that <b>Riyadh</b> has today.</p>
-      </div></div>
-
-      <div class="step" data-step="3"><div class="step-inner">
-        <p><span class="js-city">San Diego</span> is not special. Every city on this map has its own number.</p>
-        <p>They are not the same number. The darkest dots warm more than twice as fast as the lightest.</p>
-      </div></div>
-
-      <div class="step" data-step="4"><div class="step-inner">
-        <p>Take the cities off the map and line them up.</p>
-        <p>Tehran gains <b>7.5 degrees</b>. Cape Town gains <b>3.1</b>. Both of those sit inside the same thirty-city average of 5.5.</p>
-        <p>That is the whole problem with a single number. It is an average of outcomes this far apart.</p>
-        <p id="rank-copy"></p>
-      </div></div>
-
-      <div class="step" data-step="5"><div class="step-inner">
-        <p>Now add the <span class="term" data-term="ssp126">low emissions pathway</span> in blue.</p>
-        <p>The gap between each pair of dots is what cutting emissions buys that particular city. Riyadh avoids 5.5 degrees. Cape Town avoids 2.3.</p>
-        <p>Every city gains. No two cities gain the same amount. <span class="js-city">San Diego</span> avoids <b class="js-save">3.0 degrees</b>.</p>
-      </div></div>
-
-      <div class="step" data-step="6"><div class="step-inner">
-        <p>One last thing. Each dot is the average of four <span class="term" data-term="model">climate models</span>, and they do not agree.</p>
-        <p>The bars show the range across the four. For <span class="js-city">San Diego</span> the models land anywhere from <b class="js-mrange">3.6 to 5.6 degrees</b>. One model, CanESM5, runs hottest for 23 of the 30 cities.</p>
-        <p>For a typical city, the models disagree by almost as much as the two pathways differ. What none of them disagree on is the direction. Every bar sits well above zero.</p>
-      </div></div>
+      <figure class="polaroid">
+        <div class="polaroid-photo" aria-hidden="true"><span class="door-dish" id="door-dish">🌯</span></div>
+        <figcaption class="hand" id="door-caption">San Diego’s California burrito</figcaption>
+      </figure>
     </div>
   </section>
 
-  <section>
-    <h2>Now explore it yourself</h2>
-    <p>Press play to run the clock from 1950 to 2100, or drag the year yourself. Switch the <span class="term" data-term="ssp">pathway</span> and watch which places pull away from the pack first. Click any city to make it yours, and the charts below will follow it.</p>
-    <figure>
-      <div class="controls">
-        <button type="button" id="play" class="btn btn-play" aria-label="Play years 1950 to 2100">&#9654; Play</button>
-        <label for="year">Year
-          <input type="range" id="year" min="1950" max="2100" step="1" value="2095">
-          <output id="year-out">2095</output>
-        </label>
-        <fieldset>
-          <legend class="sr-only">Emissions pathway</legend>
-          <label><input type="radio" name="scen" value="ssp126"> Low emissions <span class="code">SSP1-2.6</span></label>
-          <label><input type="radio" name="scen" value="ssp585" checked> High emissions <span class="code">SSP5-8.5</span></label>
-        </fieldset>
+  <!-- ingredients -->
+  <section class="slide slide-fridge" id="ingredients" data-label="Ingredients">
+    <div class="slide-inner pantry">
+      <div class="pantry-text">
+        <p class="hand kicker">Open the fridge</p>
+        <h2>Ingredients</h2>
+        <p>Climate goals are written like the oven setting on a recipe: one number for everyone. The Paris Agreement says keep global warming well below <span class="term" data-term="paris">2 degrees, ideally 1.5</span>.</p>
+        <p>But every dish in the oven cooks differently. In the same <span class="term" data-term="ssp585">high emissions future</span>, Cape Town <span class="term" data-term="warming">warms</span> about 3 degrees and Tehran about 7.5.</p>
+        <p class="method">The method: pick a city, guess how hot it gets, then follow it through the oven.</p>
+        <button type="button" class="btn btn-next" data-go="next">Preheat the oven →</button>
       </div>
-      <div id="chart-map" class="chart"></div>
-      <div id="strip-map" class="chart strip"></div>
-      <figcaption>Each circle is one city. Size and color show warming against the city's own 1981 to 2010 average, and the strip underneath lines up all thirty cities on that same scale for the chosen year. Hover a dot in either to find it in the other. The labelled cities are the three that warm most and the three that warm least by 2090 to 2100 on the chosen pathway. Click any city to pin it: its label gets an outline, and the two charts below follow it.</figcaption>
-    </figure>
-  </section>
-
-  <section>
-    <h2>What the choice means for <span class="js-city">San Diego</span></h2>
-    <p>The same city on both pathways, year by year. The gap that opens up by the end of the century is what cutting emissions buys this one place.</p>
-    <figure>
-      <div id="chart-city" class="chart"></div>
-      <figcaption>The pinned city on both pathways, with the thirty-city mean under high emissions (SSP5-8.5) for comparison.</figcaption>
-    </figure>
-  </section>
-
-  <section>
-    <h2>And how sure are we?</h2>
-    <p>The bars at the end of the story came from here. For the same city and the same pathway, the four models land in a wide band, and that band is the honest uncertainty. The direction is settled. The size is not.</p>
-    <figure>
-      <div id="chart-models" class="chart"></div>
-      <div class="legend" id="legend-models"></div>
-      <figcaption>The pinned city under high emissions (SSP5-8.5), one line per model. Click a model below to show or hide it. The scale stays fixed so the comparison does not move.</figcaption>
-    </figure>
-  </section>
-
-  <section class="takeaway">
-    <h2>Takeaway</h2>
-    <p>Climate targets are set as one global number, but no one lives in the global average. Among these thirty cities, the same high emissions future means about 3 degrees for Cape Town and 7.5 for Tehran, and cutting emissions spares one city 2.3 degrees and another 5.5. Land also warms faster than the ocean, so the warming where people live tends to run above the headline number. When you hear 1.5 or 2 degrees, the useful question is how much that means where you live.</p>
-    <p class="takeaway-you" id="takeaway-you"></p>
-  </section>
-
-  <section class="video" id="video">
-    <h2>Watch the two minute tour</h2>
-    <div class="video-frame"><iframe src="https://www.youtube.com/embed/AUARnVEQusI" title="How Much Will Your City Warm? Project demo video" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-    <p class="video-fallback">If the player does not load, watch it on <a href="https://youtu.be/AUARnVEQusI">YouTube</a>.</p>
-  </section>
-
-  <section class="glossary" id="glossary">
-    <h2>The words on this page</h2>
-    <p>Hover over or tap any word with a dotted underline to see what it means. Here they all are.</p>
-
-    <div class="pathway-cards">
-      <div class="pathway-card is-low">
-        <p class="pathway-name" id="term-ssp126"><span class="swatch"></span>Low emissions <span class="code">SSP1-2.6</span></p>
-        <p id="def-ssp126">The world quickly switches to clean energy. By 2100 the planet is about <b>1.8 degrees</b> warmer than in the 1800s. Shown in blue.</p>
-      </div>
-      <div class="pathway-card is-high">
-        <p class="pathway-name" id="term-ssp585"><span class="swatch"></span>High emissions <span class="code">SSP5-8.5</span></p>
-        <p id="def-ssp585">The world keeps burning more fossil fuels. By 2100 the planet is about <b>4.4 degrees</b> warmer than in the 1800s. This is close to a worst case. Shown in orange.</p>
+      <div class="shelves" role="list" aria-label="Ingredients">
+        <div class="shelf" role="none">
+          <div class="item" role="listitem"><span class="item-icon" aria-hidden="true">🥚</span><b>30</b><span class="item-tag">cities, from Anchorage to Singapore</span></div>
+          <div class="item" role="listitem"><span class="item-icon" aria-hidden="true">🥛</span><b>150</b><span class="item-tag">years of temperatures, 1950 to 2100</span></div>
+        </div>
+        <div class="shelf" role="none">
+          <div class="item" role="listitem"><span class="item-icon" aria-hidden="true">🫙</span><b>4</b><span class="item-tag"><span class="term" data-term="model">climate models</span>, our ovens</span></div>
+          <div class="item" role="listitem"><span class="item-icon" aria-hidden="true">🧊🌶️</span><b>2</b><span class="item-tag">heat settings: <span class="term" data-term="ssp126">low</span> and <span class="term" data-term="ssp585">high</span> emissions</span></div>
+        </div>
+        <div class="shelf" role="none">
+          <div class="item" role="listitem"><span class="item-icon" aria-hidden="true">🧂</span><b>1</b><span class="item-tag">global average, taken with a pinch of salt</span></div>
+        </div>
       </div>
     </div>
-
-    <dl class="terms">
-      <dt id="term-ssp">Pathway (SSP)</dt>
-      <dd id="def-ssp">A possible future for how much greenhouse gas the world releases. Scientists call these SSPs. This page compares two: low emissions and high emissions.</dd>
-
-      <dt id="term-warming">Warming</dt>
-      <dd id="def-warming">How much hotter a city is than it was in 1981 to 2010, averaged over the whole year. +4° does not mean every day is 4 degrees hotter.</dd>
-
-      <dt id="term-paris">1.5 and 2 degrees (Paris goals)</dt>
-      <dd id="def-paris">The global warming limits in the Paris climate agreement, counted from the 1800s. The world has already warmed more than 1 degree since then.</dd>
-
-      <dt id="term-model">Climate model</dt>
-      <dd id="def-model">A computer program that simulates Earth’s climate to predict how it will change. We use four. They disagree on how much a city warms, but all agree it warms.</dd>
-
-      <dt id="term-cmip6">CMIP6</dt>
-      <dd id="def-cmip6">The shared collection of climate model results that scientists around the world use. Our four models come from it.</dd>
-
-      <dt id="term-grid">Grid cell</dt>
-      <dd id="def-grid">Climate models divide the world into squares about 100 to 300 km wide. We use the square closest to each city, so it can read warmer or cooler than the city itself.</dd>
-
-      <dt id="term-twin">Climate twin</dt>
-      <dd id="def-twin">The city whose temperature today is closest to what your city’s will be in 2100 under high emissions.</dd>
-    </dl>
   </section>
 
-  <section class="data-note">
-    <h2>About the data</h2>
-    <p>Temperatures come from four <span class="term" data-term="cmip6">CMIP6</span> climate models (CanESM5, GFDL-ESM4, IPSL-CM6A-LR and MRI-ESM2-0), taken at the model <span class="term" data-term="grid">grid cell</span> nearest each city and averaged across the four. Warming is each city's change from its own 1981 to 2010 average, which cancels most of each model's local error.</p>
-    <p>The temperatures at the top of the page and in the climate twin comparison do not get that correction. A grid cell is 100 to 300 km wide and can sit higher or lower than the city itself, so some readings are several degrees off: Tehran and Phoenix, for example, read cooler than they really are. Two of the four models, CanESM5 and IPSL-CM6A-LR, also run warmer than most, so the averages here lean toward the hot end of what climate models project.</p>
+  <!-- the guess -->
+  <section class="slide slide-oven" id="guess" data-label="Into the oven">
+    <!-- the cabinet beside the oven: the notes are taped to its door -->
+    <div class="cabinet" aria-hidden="true"><div class="drawer"><i class="pull"></i></div><div class="cupboard"><i class="door-knob"></i></div></div>
+    <!-- the same layout as the story: notes taped on the door, the oven window beside them -->
+    <div class="story guess-layout">
+      <div class="guess-side">
+        <div class="paper-note">
+          <p class="hand kicker">Step 1 · Into the oven</p>
+          <h2>Guess the temperature</h2>
+          <p>Leave the heat on high, meaning emissions keep rising. How many degrees warmer will <b class="js-city">San Diego</b> be by 2100?</p>
+        </div>
+        <figure class="guess-fig">
+          <div id="chart-guess" class="chart"></div>
+          <div class="guess-actions">
+            <button type="button" id="guess-go" class="btn" disabled>That’s my guess</button>
+            <button type="button" id="guess-skip" class="btn-link">Skip, just show me</button>
+          </div>
+          <p class="guess-result" id="guess-result" aria-live="polite"></p>
+        </figure>
+      </div>
+      <div class="story-stage">
+        <!-- the oven window: the city's dish on the rack. It preheats now and cooks once you guess -->
+        <div class="oven-glass oven-view">
+          <div class="readout">
+            <span class="readout-tag">Temp</span>
+            <p class="hero-number led"><span id="hero-val">18.6</span><span class="hero-deg">°C</span></p>
+            <p class="hero-when led" id="hero-when">today</p>
+          </div>
+          <div class="cavity" id="cavity" aria-hidden="true">
+            <div class="cavity-lamp"></div>
+            <div class="cavity-rail rail-top"></div>
+            <div class="cavity-rail rail-mid"></div>
+            <div class="dish-wrap">
+              <div class="steam"><i></i><i></i><i></i></div>
+              <div class="smoke"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <span class="dish-food" id="dish-food">🌯</span>
+              <span class="dish-plate"></span>
+            </div>
+            <div class="rack"></div>
+            <div class="cavity-element"></div>
+          </div>
+          <p class="hero-done" id="hero-done"></p>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section class="writeup" id="writeup">
-    <h2>Project writeup</h2>
+  <!-- the story: seven steps around one stage -->
+  <section class="slide slide-story slide-oven" id="story" data-steps="7">
+    <!-- the cabinet beside the oven: the notes are taped to its door -->
+    <div class="cabinet" aria-hidden="true"><div class="drawer"><i class="pull"></i></div><div class="cupboard"><i class="door-knob"></i></div></div>
+    <div class="story">
+      <div class="story-cards">
+        <div class="step" data-step="0" data-label="Preheat"><div class="step-inner">
+          <p class="hand kicker">Step 2</p>
+          <h2>Preheat</h2>
+          <p>This is <span class="js-city">San Diego</span>. Today it averages <b class="js-today">18.6 degrees</b>.</p>
+          <p>That number has stayed about the same for as long as anyone there has been alive.</p>
+        </div></div>
 
-    <h3>What have you done so far?</h3>
-    <p>We pull monthly near surface air temperature from the CMIP6 archive on Google Cloud. For each of 30 cities in 24 countries we take the nearest model grid point and average the months into one value per year. Every value is then shown as warming against that city's own 1981 to 2010 average, so the whole page is about local warming rather than absolute temperature. That gives us 28,440 rows across four models and three scenarios, with no missing years. The page opens with a scroll driven story. One graphic stays fixed while seven steps of text move past it, and the same thirty circles carry the whole argument. They begin as a single city, take on colour as the year runs to 2100, fly out to the city whose climate today matches that future, spread back across the map, then lift off it and line up as a ranked chart, split into both emissions pathways, and finally stretch into bars showing where the four models disagree. Below the story the reader explores on their own. They can play or drag the year from 1950 to 2100, switch between the two pathways, pin a city so the charts below follow it, and show or hide individual models. The page is live on GitHub Pages, works in light and dark mode, and falls back to a plain stacked layout on a phone or when the reader asks for reduced motion.</p>
+        <div class="step" data-step="1" data-label="Turn up the heat"><div class="step-inner">
+          <p class="hand kicker">Step 3</p>
+          <h2>Turn up the heat</h2>
+          <p>Leave the heat on high and run the timer to 2100. <span class="js-city">San Diego</span> reaches <b class="js-future">23.0 degrees</b>.</p>
+          <p>That is <b><span class="js-warm">4.4</span> degrees</b> of warming. It sounds small. It is hard to feel.</p>
+        </div></div>
 
-    <h3>What has been the hardest part, and what is still open?</h3>
-    <p>The hardest part was making the interaction argue rather than decorate. Our first version let you click a city and update two charts, which was useful but showed nothing a well chosen static chart could not. The fix was to stop treating the charts as separate pictures. Because the same thirty circles persist from the map through the ranked chart and into the pathway comparison, the reader never loses track of their own city, and the transition itself carries the point that one global average is hiding thirty different outcomes. Asking you to guess before we show you anything came from the same idea. A chart can hand you an answer, but it cannot make you commit to one first. Two things are still open. The first is that we only have yearly averages, so we can show degrees but not the thing people actually feel, which is how many days a year a city is unbearably hot. Daily data exists in the same archive, but coverage is patchy and the download is slow, so it stayed a stretch goal rather than something the project depends on. The second is the size of our city pool. Thirty cities is enough to make the argument, but eight of them have no present day match at all, because their future is hotter than anywhere else on the map is now. A larger pool would give those eight an answer instead of a blank, and that blank is the most alarming result we have.</p>
+        <div class="step" data-step="2" data-label="Taste test"><div class="step-inner">
+          <p class="hand kicker">Step 4</p>
+          <h2>Taste test</h2>
+          <div id="twin-copy">
+            <p>So here is another way to say it.</p>
+            <p>By 2100, San Diego will have roughly the climate that <b>Riyadh</b> has today.</p>
+          </div>
+        </div></div>
 
+        <div class="step" data-step="3" data-label="Check the whole oven"><div class="step-inner">
+          <p class="hand kicker">Step 5</p>
+          <h2>Check the whole oven</h2>
+          <p><span class="js-city">San Diego</span> is not the only dish in here. Every city on the map has its own number.</p>
+          <p>Darker means more done. The darkest dots warm more than twice as much as the lightest.</p>
+          <div class="doneness" aria-label="Doneness scale"></div>
+        </div></div>
+
+        <div class="step" data-step="4" data-label="Line them up"><div class="step-inner">
+          <p class="hand kicker">Step 6</p>
+          <h2>Line them up by doneness</h2>
+          <p>Tehran gains <b>7.5 degrees</b>. Cape Town gains <b>3.1</b>. Both sit inside the same 30-city average of 5.5.</p>
+          <p>That is the problem with one number. It averages outcomes this far apart.</p>
+          <p id="rank-copy"></p>
+        </div></div>
+
+        <div class="step" data-step="5" data-label="Turn down the heat"><div class="step-inner">
+          <p class="hand kicker">Step 7</p>
+          <h2>Turn down the heat</h2>
+          <p>Now turn the dial down to <span class="term" data-term="ssp126">low emissions</span>, in blue.</p>
+          <p>The gap between each pair of dots is what cutting emissions saves that city. Riyadh is spared 5.5 degrees. Cape Town, 2.3.</p>
+          <p>Every city gains, but no two gain the same. <span class="js-city">San Diego</span> is spared <b class="js-save">3.0 degrees</b>.</p>
+        </div></div>
+
+        <div class="step" data-step="6" data-label="Four ovens"><div class="step-inner">
+          <p class="hand kicker">Step 8</p>
+          <h2>Four ovens, four readings</h2>
+          <p>Every dot is the average of four <span class="term" data-term="model">climate models</span>. Think of them as four ovens: same recipe, different readings.</p>
+          <p>The bars show the range. For <span class="js-city">San Diego</span> the four land between <b class="js-mrange">3.6 and 5.6 degrees</b>. CanESM5 runs hottest for 23 of the 30 cities, like the oven that always runs hot.</p>
+          <p>They disagree on how much. None of them disagree on the direction: every bar is well above zero.</p>
+        </div></div>
+      </div>
+      <div class="story-stage"><div class="oven-glass"><div id="stage" class="chart"></div></div>
+    <!-- a diner takes a bite of the 2100 dish and says what it tastes like -->
+    <figure class="taster" aria-hidden="true">
+      <svg viewBox="0 0 270 160">
+        <defs>
+          <pattern id="gingham" width="12" height="12" patternUnits="userSpaceOnUse">
+            <rect width="12" height="12" class="cloth-base"/>
+            <rect width="6" height="12" class="cloth-stripe"/>
+            <rect width="12" height="6" class="cloth-stripe"/>
+          </pattern>
+        </defs>
+        <g id="taster-say" class="taster-bubble">
+          <path d="M160 6h98a9 9 0 0 1 9 9v34a9 9 0 0 1-9 9h-74l-20 16 5-16h-9a9 9 0 0 1-9-9V15a9 9 0 0 1 9-9z"/>
+          <text class="taster-mmm" x="209" y="27" text-anchor="middle">Mmm… tastes like</text>
+          <text class="taster-twin" x="209" y="47" text-anchor="middle">Riyadh!</text>
+        </g>
+        <!-- shoulders and napkin -->
+        <path class="taster-shirt" d="M48 160C50 120 74 101 112 101S174 120 176 160Z"/>
+        <path class="taster-napkin" d="M97 101h30l-15 26z"/>
+        <!-- head -->
+        <circle class="taster-skin" cx="112" cy="64" r="30"/>
+        <path class="taster-hair" d="M82 62C80 38 96 30 113 30c19 0 32 12 29 33-5-11-16-16-27-15-9-6-25-2-33 14z"/>
+        <path class="taster-line" d="M98 66q5-5 10 0M117 66q5-5 10 0"/>
+        <circle class="taster-cheek" cx="96" cy="75" r="4.5"/>
+        <circle class="taster-cheek" cx="129" cy="75" r="4.5"/>
+        <ellipse class="taster-mouth" cx="112" cy="81" rx="5" ry="3.6"/>
+        <!-- the fork hand: lifts a bite to the mouth -->
+        <g class="taster-arm">
+          <path class="taster-sleeve" d="M66 132Q72 112 84 100"/>
+          <g transform="translate(88 96) rotate(52)">
+            <path class="taster-steel" d="M0 6V-20M-3.5-20v-8M0-20v-8M3.5-20v-8M-3.5-20h7"/>
+          </g>
+          <circle class="taster-skin" cx="86" cy="98" r="6.5"/>
+          <circle class="taster-bite" cx="103" cy="80" r="3"/>
+        </g>
+        <!-- the knife hand, waiting -->
+        <path class="taster-sleeve" d="M160 140Q160 126 156 116"/>
+        <path class="taster-blade" d="M154 112V82q8 4 6 30z"/>
+        <path class="taster-steel" d="M157 112v12"/>
+        <circle class="taster-skin" cx="157" cy="117" r="6.5"/>
+        <!-- the table and the dish -->
+        <rect class="taster-cloth" x="0" y="128" width="270" height="32" fill="url(#gingham)"/>
+        <ellipse class="taster-plate" cx="112" cy="132" rx="40" ry="9"/>
+        <text id="taster-dish" class="taster-dish" x="112" y="131" text-anchor="middle">🌯</text>
+      </svg>
+    </figure>
+      </div>
+    </div>
   </section>
 
-  <footer>
-    <p>Abigail Suwargo, Alina Gao, Fei Liang. DSC 106, Fall 2026. Data: CMIP6 monthly surface air temperature from the Pangeo Google Cloud archive, four models, sampled at the nearest grid point to each city.</p>
-  </footer>
+  <!-- the kitchen: explore -->
+  <section class="slide slide-oven" id="kitchen" data-label="Your turn">
+    <!-- the cabinet beside the oven: the notes are taped to its door -->
+    <div class="cabinet" aria-hidden="true"><div class="drawer"><i class="pull"></i></div><div class="cupboard"><i class="door-knob"></i></div></div>
+    <div class="slide-inner kitchen">
+      <div class="stove">
+        <div class="paper-note">
+          <p class="hand kicker">Step 9</p>
+          <h2>Your turn in the kitchen</h2>
+          <p>Start the timer to cook from 1950 to 2100, or drag it. Turn the dial and watch which cities pull ahead. Click any city to cook it next.</p>
+        </div>
 
+        <div class="stove-panel">
+          <fieldset class="knob-field">
+            <legend>Heat <span class="term" data-term="ssp">setting</span></legend>
+            <button type="button" class="knob" id="knob" aria-hidden="true" tabindex="-1">
+              <span class="knob-dial"></span>
+            </button>
+            <div class="knob-options">
+              <label><input type="radio" name="scen" value="ssp126"> <span>Low</span> <small>low emissions <span class="code">SSP1-2.6</span></small></label>
+              <label><input type="radio" name="scen" value="ssp585" checked> <span>High</span> <small>high emissions <span class="code">SSP5-8.5</span></small></label>
+            </div>
+            <svg class="burner" viewBox="0 0 150 34" aria-hidden="true">
+              <g class="flames">
+                <path d="M15 34 C9 24 15 18 15 6 C21 18 23 24 15 34Z"/>
+                <path d="M45 34 C39 24 45 18 45 6 C51 18 53 24 45 34Z"/>
+                <path d="M75 34 C69 24 75 18 75 6 C81 18 83 24 75 34Z"/>
+                <path d="M105 34 C99 24 105 18 105 6 C111 18 113 24 105 34Z"/>
+                <path d="M135 34 C129 24 135 18 135 6 C141 18 143 24 135 34Z"/>
+              </g>
+            </svg>
+          </fieldset>
+
+          <div class="timer">
+            <label for="year" class="timer-label">Timer <output id="year-out" class="led">2095</output></label>
+            <input type="range" id="year" min="1950" max="2100" step="1" value="2095">
+            <button type="button" id="play" class="btn btn-play" aria-label="Play years 1950 to 2100">&#9654; Start timer</button>
+          </div>
+        </div>
+        <div class="doneness" aria-label="Doneness scale"></div>
+      </div>
+
+      <figure class="kitchen-fig">
+        <!-- the map and strip are inside the oven, seen through its window -->
+        <div class="oven-glass">
+        <div class="map-wrap">
+          <div id="chart-map" class="chart"></div>
+          <div class="zoom-ctl" role="group" aria-label="Map zoom">
+            <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+            <button type="button" id="zoom-reset" aria-label="Reset zoom">⟲</button>
+          </div>
+          <p class="zoom-hint">Scroll or pinch to zoom, drag to move</p>
+        </div>
+        <div id="strip-map" class="chart strip"></div>
+        </div>
+        <figcaption>Each circle is one city. Size and color show <span class="term" data-term="warming">warming</span> for the chosen year, and the strip lines up all 30 on the same scale. Hover a dot to find it in both. Labels mark the three cities that warm most and least by 2090 to 2100. Click a city to cook it next.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- one city, both heat settings -->
+  <section class="slide slide-table" id="saves" data-label="What it saves">
+    <div class="slide-inner wide">
+      <div class="table-head">
+        <div class="paper-note">
+          <p class="hand kicker">Step 10 · Out of the oven</p>
+          <h2>What turning down the heat saves <span class="js-city">San Diego</span></h2>
+          <p>The same dish, cooked on both heat settings. The gap that opens by 2100 is what cutting emissions saves this one place.</p>
+        </div>
+        <!-- two plates of the same dish: one cooked on high, one on low -->
+        <div class="plates plates-pair" id="plates-saves"></div>
+      </div>
+      <figure class="placemat">
+        <div id="chart-city" class="chart"></div>
+        <figcaption>Orange: high emissions. Blue: low emissions. Dashed: the 30-city average under high emissions, for comparison. The shaded bands are the doneness levels.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- the four models -->
+  <section class="slide slide-table" id="ovens" data-label="Four ovens">
+    <div class="slide-inner wide">
+      <div class="table-head">
+        <div class="paper-note">
+          <p class="hand kicker">Step 11 · A taste from each oven</p>
+          <h2>Four ovens, side by side</h2>
+          <p>Same city, same recipe, four ovens. The band they land in is the honest uncertainty. The direction is settled. The size is not.</p>
+        </div>
+        <!-- one small plate from each model's oven, browned by what that model says -->
+        <div class="plates plates-four" id="plates-ovens"></div>
+      </div>
+      <figure class="placemat">
+        <div id="chart-models" class="chart"></div>
+        <div class="legend" id="legend-models"></div>
+        <figcaption><span class="js-city">San Diego</span> under high emissions, one line per model. Click an oven to hide or show its model. The scale stays fixed so the comparison does not move.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- takeaway -->
+  <section class="slide slide-table" id="takeaway" data-label="Chef’s note">
+    <div class="slide-inner table-final">
+      <!-- dinner is served: the finished dish, and the chef's note beside it -->
+      <div class="plates plates-final" id="plates-final"></div>
+      <div class="paper-note takeaway">
+        <p class="hand kicker">Chef’s note</p>
+        <h2>The recipe isn’t finished</h2>
+        <p>Climate targets are printed like an oven setting, one number for everyone. But no one lives in the global average. Under the same high emissions future, Cape Town warms about 3 degrees and Tehran about 7.5.</p>
+        <p>The good news is in the metaphor: the dial is ours. Turning it down spares every city here between 2.3 and 5.5 degrees. When you hear 1.5 or 2 degrees, ask what that means where you live.</p>
+        <p class="takeaway-you" id="takeaway-you"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- video -->
+  <section class="slide" id="video" data-label="Video">
+    <div class="slide-inner wide">
+      <p class="hand kicker">Watch</p>
+      <h2>The two minute tour</h2>
+      <div class="video-frame"><iframe src="https://www.youtube.com/embed/AUARnVEQusI" title="Project demo video" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <p class="video-fallback">If the player does not load, watch it on <a href="https://youtu.be/AUARnVEQusI">YouTube</a>.</p>
+    </div>
+  </section>
+
+  <!-- glossary -->
+  <section class="slide glossary" id="glossary" data-label="Kitchen glossary">
+    <div class="slide-inner">
+      <p class="hand kicker">Kitchen glossary</p>
+      <h2>The words on this page</h2>
+      <p>Hover over or tap any word with a dotted underline to see what it means. Here they all are.</p>
+
+      <div class="pathway-cards">
+        <div class="pathway-card is-low">
+          <p class="pathway-name" id="term-ssp126"><span class="swatch"></span>Low emissions <span class="code">SSP1-2.6</span></p>
+          <p id="def-ssp126">The world quickly switches to clean energy. By 2100 the planet is about <b>1.8 degrees</b> warmer than in the 1800s. Shown in blue.</p>
+        </div>
+        <div class="pathway-card is-high">
+          <p class="pathway-name" id="term-ssp585"><span class="swatch"></span>High emissions <span class="code">SSP5-8.5</span></p>
+          <p id="def-ssp585">The world keeps burning more fossil fuels. By 2100 the planet is about <b>4.4 degrees</b> warmer than in the 1800s. This is close to a worst case. Shown in orange.</p>
+        </div>
+      </div>
+
+      <dl class="terms">
+        <dt id="term-ssp">Pathway (SSP)</dt>
+        <dd id="def-ssp">A possible future for how much greenhouse gas the world releases. Scientists call these SSPs. This page compares two: low emissions and high emissions.</dd>
+
+        <dt id="term-warming">Warming</dt>
+        <dd id="def-warming">How much hotter a city is than it was in 1981 to 2010, averaged over the whole year. +4° does not mean every day is 4 degrees hotter.</dd>
+
+        <dt id="term-doneness">Doneness</dt>
+        <dd id="def-doneness">Our kitchen name for the color scale: rare is under 2 degrees of warming, medium 2 to 4, medium well 4 to 6, well done 6 to 8, and burnt 8 or more.</dd>
+
+        <dt id="term-paris">1.5 and 2 degrees (Paris goals)</dt>
+        <dd id="def-paris">The global warming limits in the Paris climate agreement, counted from the 1800s. The world has already warmed more than 1 degree since then.</dd>
+
+        <dt id="term-model">Climate model</dt>
+        <dd id="def-model">A computer program that simulates Earth’s climate to predict how it will change. We use four. They disagree on how much a city warms, but all agree it warms.</dd>
+
+        <dt id="term-cmip6">CMIP6</dt>
+        <dd id="def-cmip6">The shared collection of climate model results that scientists around the world use. Our four models come from it.</dd>
+
+        <dt id="term-grid">Grid cell</dt>
+        <dd id="def-grid">Climate models divide the world into squares about 100 to 300 km wide. We use the square closest to each city, so it can read warmer or cooler than the city itself.</dd>
+
+        <dt id="term-twin">Climate twin</dt>
+        <dd id="def-twin">The city whose temperature today is closest to what your city’s will be in 2100 under high emissions.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- data and writeup -->
+  <section class="slide" id="notes" data-label="Kitchen notes">
+    <div class="slide-inner">
+      <p class="hand kicker">Kitchen notes</p>
+      <h2>About the data</h2>
+      <div class="data-note">
+        <p>Temperatures come from four <span class="term" data-term="cmip6">CMIP6</span> climate models (CanESM5, GFDL-ESM4, IPSL-CM6A-LR and MRI-ESM2-0), taken at the model <span class="term" data-term="grid">grid cell</span> nearest each city and averaged across the four. Warming is each city's change from its own 1981 to 2010 average, which cancels most of each model's local error.</p>
+        <p>The temperatures on the oven display and in the taste test do not get that correction. A grid cell is 100 to 300 km wide and can sit higher or lower than the city itself, so some readings are several degrees off: Tehran and Phoenix, for example, read cooler than they really are. Two of the four models, CanESM5 and IPSL-CM6A-LR, also run warmer than most, so the averages here lean toward the hot end of what climate models project.</p>
+      </div>
+
+      <div class="writeup" id="writeup">
+        <h2>Project writeup</h2>
+
+        <h3>What have you done so far?</h3>
+        <p>We pull monthly near surface air temperature from the CMIP6 archive on Google Cloud. For each of 30 cities in 24 countries we take the nearest model grid point and average the months into one value per year. Every value is then shown as warming against that city's own 1981 to 2010 average, so the whole page is about local warming rather than absolute temperature. That gives us 28,440 rows across four models and three scenarios, with no missing years. The page is a recipe deck the reader clicks through one slide at a time, with emissions as the stove dial, the year as the oven timer, the four models as four ovens and warming as doneness. In the story, one graphic stays in place while seven recipe steps change beside it, and the same thirty circles carry the whole argument. They begin as a single city, take on colour as the year runs to 2100, fly out to the city whose climate today matches that future, spread back across the map, then lift off it and line up as a ranked chart, split into both emissions pathways, and finally stretch into bars showing where the four models disagree. After the story the reader explores on their own. They can run or drag the timer from 1950 to 2100, turn the heat dial between the two pathways, pick a city so the next charts follow it, and show or hide individual models. The page is live on GitHub Pages, stays dark like the inside of an oven, plays kitchen sounds that can be muted, and stacks each slide's graphic above its text on a phone.</p>
+
+        <h3>What has been the hardest part, and what is still open?</h3>
+        <p>The hardest part was making the interaction argue rather than decorate. Our first version let you click a city and update two charts, which was useful but showed nothing a well chosen static chart could not. The fix was to stop treating the charts as separate pictures. Because the same thirty circles persist from the map through the ranked chart and into the pathway comparison, the reader never loses track of their own city, and the transition itself carries the point that one global average is hiding thirty different outcomes. Asking you to guess before we show you anything came from the same idea. A chart can hand you an answer, but it cannot make you commit to one first. Two things are still open. The first is that we only have yearly averages, so we can show degrees but not the thing people actually feel, which is how many days a year a city is unbearably hot. Daily data exists in the same archive, but coverage is patchy and the download is slow, so it stayed a stretch goal rather than something the project depends on. The second is the size of our city pool. Thirty cities is enough to make the argument, but eight of them have no present day match at all, because their future is hotter than anywhere else on the map is now. A larger pool would give those eight an answer instead of a blank, and that blank is the most alarming result we have.</p>
+      </div>
+
+      <footer>
+        <p>Abigail Suwargo, Alina Gao, Fei Liang. DSC 106, Fall 2026. Data: CMIP6 monthly surface air temperature from the Pangeo Google Cloud archive, four models, sampled at the nearest grid point to each city.</p>
+      </footer>
+    </div>
+  </section>
+
+  <div class="heating" aria-hidden="true"><i id="deck-fill"></i></div>
 </main>
 
 <div class="tip" id="tip"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="sound.js"></script>
+<script src="magnets.js"></script>
 <script src="main.js"></script>
 <script src="terms.js"></script>
 <script src="guess.js"></script>
 <script src="scrolly.js"></script>
+<script src="deck.js"></script>
 </body>
 </html>

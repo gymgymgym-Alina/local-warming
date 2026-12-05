@@ -54,7 +54,7 @@
   const prepAll = () => document.querySelectorAll(".term").forEach(prep);
   prepAll();
   // the story rewrites its step copy when the city changes, bringing new terms with it
-  const steps = document.querySelector(".scrolly-steps");
+  const steps = document.querySelector(".story-cards");
   if (steps) new MutationObserver(prepAll).observe(steps, { childList: true, subtree: true });
 
   document.addEventListener("pointerover", e => {
@@ -85,6 +85,7 @@
       if (el === current && pinned) hide(); else show(el, true);
     }
   });
-  addEventListener("scroll", () => { if (current) place(current); }, { passive: true });
+  // slides scroll inside themselves, so listen in the capture phase to catch every scroller
+  addEventListener("scroll", () => { if (current) place(current); }, { passive: true, capture: true });
   addEventListener("resize", () => { if (current) place(current); });
 })();

@@ -11,6 +11,7 @@ function setCity(name) {
   document.querySelectorAll("select.city-pick").forEach(s => { s.value = name; });
   document.querySelectorAll(".js-city").forEach(el => { el.textContent = name; });
   document.getElementById("pick-hint")?.classList.add("is-done");
+  renderDish();
   fitHeroPick();
   draw();
   cityHooks.forEach(f => f());
@@ -37,6 +38,136 @@ function fitHeroPick() {
 }
 const focusCity = () => D.cities.find(c => c.city === state.city);
 
+// each city's dish for the cover's oven: something the city is known for
+const DISHES = {
+  "Anchorage": ["🐟", "Grilled salmon"], "Beijing": ["🦆", "Peking duck"],
+  "Buenos Aires": ["🥩", "Asado"], "Cairo": ["🍝", "Koshari"],
+  "Cape Town": ["🥘", "Bobotie"], "Delhi": ["🍛", "Butter chicken"],
+  "Dhaka": ["🍚", "Biryani"], "Jakarta": ["🍳", "Nasi goreng"],
+  "Lagos": ["🍲", "Jollof rice"], "Lima": ["🍋", "Ceviche"],
+  "London": ["🍟", "Fish and chips"], "Madrid": ["🍫", "Churros con chocolate"],
+  "Mexico City": ["🌮", "Tacos al pastor"], "Miami": ["🥪", "Cuban sandwich"],
+  "Moscow": ["🥞", "Blini"], "Mumbai": ["🍔", "Vada pav"],
+  "Nairobi": ["🍖", "Nyama choma"], "New York": ["🥯", "Bagel"],
+  "Paris": ["🥐", "Croissant"], "Phoenix": ["🌭", "Sonoran hot dog"],
+  "Reykjavik": ["🥣", "Skyr"], "Riyadh": ["🍗", "Kabsa"],
+  "San Diego": ["🌯", "California burrito"], "Sao Paulo": ["🧀", "Pão de queijo"],
+  "Shanghai": ["🥟", "Soup dumplings"], "Singapore": ["🦀", "Chili crab"],
+  "Sydney": ["🥧", "Meat pie"], "Tehran": ["🍢", "Kebab"],
+  "Tokyo": ["🍣", "Sushi"], "Toronto": ["🥓", "Peameal bacon sandwich"]
+};
+const dishOf = city => DISHES[city] || ["🍲", "Stew"];
+// how browned a dish looks for a given warming: raw at 0, charred from about 6.5 degrees up.
+// every dish on the page (oven, map, guess, taster, plates) uses this one scale
+const cookOf = v => Math.min(1, Math.max(0, v) / 6.5);
+// a dish's name mid-sentence: lower case, except the ones named after a place
+const dishName = city => {
+  const n = dishOf(city)[1];
+  return /^(California|Peking|Cuban|Sonoran)\b/.test(n) ? n : n[0].toLowerCase() + n.slice(1);
+};
+function renderDish() {
+  const [icon, name] = dishOf(state.city);
+  const text = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  text("dish-food", icon);     // in the oven
+  text("door-dish", icon);     // the photo on the fridge door
+  text("dish-name", name);     // the order ticket
+  text("door-caption", `${state.city}’s ${dishName(state.city)}`);
+}
+
+// the corner switch does one job per room. In the oven it is the oven light; at the table
+// it is the lamp hanging over the plates; in the fridge it drops a handful of ice
+const ROOM_SWITCH = {
+  oven: { cls: "lamp-on", key: "oven-lamp", label: "Oven light", on: "Oven light on", off: "Oven light: turn it on to see inside" },
+  table: { cls: "table-lamp-on", key: "table-lamp", label: "Lamp over the table", on: "Lamp over the table on", off: "Lamp over the table: switch it on" }
+};
+function syncBulb() {
+  const b = document.getElementById("bulb");
+  const sw = ROOM_SWITCH[document.body.dataset.room];
+  if (sw) {
+    const on = document.documentElement.classList.contains(sw.cls);
+    b.setAttribute("aria-pressed", on);
+    b.setAttribute("aria-label", sw.label);
+    b.title = on ? sw.on : sw.off;
+  } else {
+    b.removeAttribute("aria-pressed");
+    b.setAttribute("aria-label", "Drop some ice");
+    b.title = "Ice, please";
+  }
+}
+document.getElementById("bulb").addEventListener("click", () => {
+  const sw = ROOM_SWITCH[document.body.dataset.room];
+  if (!sw) return dropIce();
+  const on = document.documentElement.classList.toggle(sw.cls);
+  try { localStorage.setItem(sw.key, on ? "on" : "off"); } catch (e) {}
+  syncBulb();
+  sfx.toggle(on);
+});
+syncBulb();
+
+// the fridge's ice dispenser: cubes tumble down the door, bounce once and melt away
+function dropIce() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const layer = document.querySelector(".ice-fall") ||
+    document.body.appendChild(Object.assign(document.createElement("div"), { className: "ice-fall" }));
+  const floor = innerHeight - 70;
+  const clinks = [];
+  for (let k = 0; k < 9; k++) {
+    const cube = document.createElement("span");
+    cube.className = "ice";
+    cube.innerHTML = "<i>🧊</i>";
+    cube.style.left = `${8 + Math.random() * 84}%`;
+    cube.style.setProperty("--land", `${Math.round(floor - Math.random() * 40)}px`);
+    cube.style.setProperty("--spin", `${Math.round(Math.random() * 540 - 270)}deg`);
+    const delay = k * 0.09 + Math.random() * 0.12;
+    cube.style.setProperty("--delay", `${delay.toFixed(2)}s`);
+    // the fall lands at 70% of its 1.15 s and settles after the bounce at 100%
+    clinks.push([delay + 0.8, delay + 1.15]);
+    cube.style.fontSize = `${(1.6 + Math.random() * 1.2).toFixed(2)}rem`;
+    layer.appendChild(cube);
+    setTimeout(() => cube.remove(), 5200);
+  }
+  sfx.ice(clinks);
+}
+
+// souvenir magnets on the fridge door: drag one anywhere on the door, or tap it to cook
+// that city. A press that moves less than a few pixels still counts as a tap
+document.querySelectorAll(".souvenir").forEach(m => {
+  let drag = null, dragged = false;
+  m.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    const r = m.getBoundingClientRect();
+    drag = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
+    m.setPointerCapture(e.pointerId);
+  });
+  m.addEventListener("pointermove", e => {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+    drag.moved = true;
+    m.classList.add("is-dragging");
+    const door = m.parentElement, d = door.getBoundingClientRect();
+    const left = Math.max(0, Math.min(d.width - m.offsetWidth, e.clientX - d.left - drag.dx));
+    const top = Math.max(0, Math.min(door.scrollHeight - m.offsetHeight, e.clientY - d.top - drag.dy + door.scrollTop));
+    Object.assign(m.style, { left: `${(left / d.width) * 100}%`, top: `${top}px`, right: "auto", bottom: "auto" });
+  });
+  const end = () => {
+    if (!drag) return;
+    dragged = drag.moved;
+    if (dragged) sfx.clack();   // it snaps back onto the door
+    drag = null;
+    m.classList.remove("is-dragging");
+  };
+  m.addEventListener("pointerup", end);
+  m.addEventListener("pointercancel", end);
+  m.addEventListener("click", () => {
+    if (dragged) { dragged = false; return; }
+    setCity(m.dataset.city);
+    sfx.clack();
+    m.classList.remove("is-picked");
+    void m.offsetWidth;   // restart the wiggle
+    m.classList.add("is-picked");
+  });
+});
+
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 // warming is colored in five binned steps, not a smooth ramp, so each shade reads as a range
 // (under 2 degrees, 2 to 4, 4 to 6, 6 to 8, 8 and up) and position carries the exact value
@@ -44,6 +175,21 @@ const WARM_BINS = [2, 4, 6, 8];
 const warmColor = () => d3.scaleThreshold(WARM_BINS,
   ["--ramp-0", "--ramp-1", "--ramp-2", "--ramp-3", "--ramp-4"].map(css));
 const seriesColor = i => css(`--series-${i}`);
+// the four models: Okabe-Ito colours, told apart under every common kind of colour blindness,
+// and each line is also named at its end
+const modelColor = i => css(`--model-${i + 1}`);
+
+// the kitchen names for the five color bins
+const DONENESS = ["rare", "medium", "medium well", "well done", "burnt"];
+const donenessOf = v => DONENESS[d3.bisectRight(WARM_BINS, v)];
+// every doneness key on the page: a swatch per bin, its name and its range
+function renderDoneness() {
+  const color = warmColor();
+  const range = i => i === 0 ? `under ${WARM_BINS[0]}°`
+    : i === DONENESS.length - 1 ? `${WARM_BINS.at(-1)}°+` : `${WARM_BINS[i - 1]} to ${WARM_BINS[i]}°`;
+  d3.selectAll(".doneness").html("").selectAll("span").data(DONENESS).join("span")
+    .html((d, i) => `<i style="background:${color(i === 0 ? 0 : WARM_BINS[i - 1])}"></i><b>${d}</b> ${range(i)}`);
+}
 
 const tipEl = d3.select("#tip");
 const showTip = (ev, html) => tipEl.html(html).classed("on", true)
@@ -125,14 +271,22 @@ function frame(sel, height) {
   return { svg: el.append("svg").attr("viewBox", `0 0 ${w} ${height}`), w, h: height };
 }
 
-function legend(sel, items, onToggle) {
+// a tiny oven in a model's color; its window glows while the model is shown
+const ovenIcon = (color, on) => `<svg class="oven-ico" viewBox="0 0 20 18" aria-hidden="true">` +
+  `<rect x="1" y="1" width="18" height="16" rx="2.5" fill="none" stroke="${color}" stroke-width="1.6"/>` +
+  `<line x1="1" y1="5.5" x2="19" y2="5.5" stroke="${color}" stroke-width="1.2"/>` +
+  `<circle cx="5" cy="3.3" r="1" fill="${color}"/><circle cx="9" cy="3.3" r="1" fill="${color}"/>` +
+  `<rect x="4" y="8" width="12" height="6.5" rx="1.2" fill="${color}" fill-opacity="${on ? 0.9 : 0}" stroke="${color}" stroke-width="1"/></svg>`;
+
+function legend(sel, items, onToggle, icon) {
   const el = d3.select(sel).html("");
   const tag = onToggle ? "button" : "span";
   el.selectAll(tag).data(items).join(tag)
     .attr("class", d => onToggle ? "toggle" + (d.on ? "" : " is-off") : null)
     .attr("type", onToggle ? "button" : null)
     .attr("aria-pressed", d => onToggle ? String(!!d.on) : null)
-    .html(d => `<i style="background:${d.on === false ? "transparent" : d.color};box-shadow:inset 0 0 0 2px ${d.color}"></i>${d.name}`)
+    .html(d => (icon ? icon(d.color, d.on !== false)
+      : `<i style="background:${d.on === false ? "transparent" : d.color};box-shadow:inset 0 0 0 2px ${d.color}"></i>`) + d.name)
     .on("click", onToggle ? (ev, d) => onToggle(d.name) : null);
 }
 
@@ -154,7 +308,7 @@ function gapBracket(c, hi, lo, lines) {
   noteText(c.g, bx - 8, (y0 + y1) / 2 - (lines.length - 1) * 7 + 4, lines, "end");
 }
 
-function lineChart(sel, height, series, { yLabel, xDomain, yDomain, split = 2014, annotate, pad = { t: 24, r: 92, b: 32, l: 48 } }) {
+function lineChart(sel, height, series, { yLabel, xDomain, yDomain, split = 2014, annotate, doneness = false, pad = { t: 24, r: 92, b: 32, l: 48 } }) {
   const { svg, w } = frame(sel, height);
   const iw = w - pad.l - pad.r, ih = height - pad.t - pad.b;
   const g = svg.append("g").attr("transform", `translate(${pad.l},${pad.t})`);
@@ -164,10 +318,38 @@ function lineChart(sel, height, series, { yLabel, xDomain, yDomain, split = 2014
   const x = d3.scaleLinear().domain(xDomain || d3.extent(all, d => d.x)).range([0, iw]);
   const y = d3.scaleLinear().domain(yDomain || d3.extent(all, d => d.y)).nice().range([ih, 0]);
 
+  // the doneness zones, like the marks on a meat thermometer, named at the left of each
+  if (doneness) {
+    const color = warmColor(), [y0, y1] = y.domain();
+    const zones = d3.pairs([-Infinity, ...WARM_BINS, Infinity]).map(([a, b], i) => ({ a: Math.max(a, y0), b: Math.min(b, y1), i }))
+      .filter(d => d.b > d.a);
+    const gz = g.append("g").attr("class", "zones");
+    gz.selectAll("rect").data(zones).join("rect")
+      .attr("x", 0).attr("width", iw).attr("y", d => y(d.b)).attr("height", d => y(d.a) - y(d.b))
+      .attr("fill", d => color(d.i === 0 ? 0 : WARM_BINS[d.i - 1])).attr("opacity", d => d.i % 2 ? 0.13 : 0.07);
+    gz.selectAll("text").data(zones.filter(d => y(d.a) - y(d.b) >= 18)).join("text")
+      .attr("class", "zone-label").attr("x", 6).attr("y", d => y(d.b) + 15)
+      .text(d => DONENESS[d.i]);
+  }
   g.append("g").attr("class", "grid").call(d3.axisLeft(y).ticks(5).tickSize(-iw).tickFormat(""));
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`)
     .call(d3.axisBottom(x).ticks(6).tickFormat(d3.format("d")));
-  g.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(5).tickFormat(d => d + "°"));
+  const yAxis = g.append("g").attr("class", "axis")
+    .call(d3.axisLeft(y).ticks(5).tickFormat(d => d + "°").tickSizeOuter(0).tickPadding(doneness ? 11 : 3));
+  // a warming axis is a thermometer: a glass tube colored by doneness, its bulb at the bottom,
+  // the ticks its graduations
+  if (doneness) {
+    yAxis.select(".domain").remove();
+    const color = warmColor(), [y0, y1] = y.domain();
+    const zones = d3.pairs([-Infinity, ...WARM_BINS, Infinity]).map(([a, b], i) => ({ a: Math.max(a, y0), b: Math.min(b, y1), i }))
+      .filter(d => d.b > d.a);
+    const t = g.append("g").attr("class", "probe");
+    t.append("rect").attr("class", "probe-tube").attr("x", -4).attr("width", 8).attr("y", -4).attr("height", ih + 8).attr("rx", 4);
+    t.selectAll("rect.probe-fill").data(zones).join("rect").attr("class", "probe-fill")
+      .attr("x", -2).attr("width", 4).attr("y", d => y(d.b)).attr("height", d => y(d.a) - y(d.b))
+      .attr("fill", d => color(d.i === 0 ? 0 : WARM_BINS[d.i - 1]));
+    t.append("circle").attr("class", "probe-bulb").attr("cy", ih + 8).attr("r", 8).attr("fill", color(0));
+  }
   g.append("text").attr("class", "mark-label").attr("y", -10).text(yLabel);
 
   const [xa, xb] = x.domain();
@@ -256,12 +438,15 @@ function hotCity(city) {
 // one decimal with a sign, and no "-0.0" for values that round to zero
 const signed = v => { const r = Math.round(v * 10) / 10; return (r > 0 ? "+" : "") + (r === 0 ? 0 : r).toFixed(1); };
 const cityTip = (ev, d) => showTip(ev,
-  `<b>${d.city}</b>, ${d.country}<br>${state.year}: <b>${signed(d.v)}°</b> against its 1981 to 2010 average`);
+  `<b>${d.city}</b>, ${d.country}<br>${state.year}: <b>${signed(d.v)}°</b> against its 1981 to 2010 average` +
+  `<br>doneness: ${donenessOf(d.v)}`);
 
 // the map and strip are built once per draw (a new city, size or theme). The year and the
 // pathway only move the existing dots, so each circle stays the same city while the
 // slider or Play runs and the reader can watch it darken instead of seeing it redrawn
 let M = null;
+// the map's zoom survives a redraw (a new city, a theme change) as long as its width does
+let mapZoom = { t: d3.zoomIdentity, w: 0 };
 
 function cityDots(sel) {
   return sel.append("circle")
@@ -289,16 +474,48 @@ function mapChart() {
   // size repeats the color, so warming reads even where two oranges look alike
   const r = d3.scaleSqrt([0, hi], [4, 10]).clamp(true);
 
-  svg.append("g").selectAll("path").data(land.features).join("path")
+  const gLand = svg.append("g");
+  gLand.selectAll("path").data(land.features).join("path")
     .attr("class", "land").attr("d", d3.geoPath(proj));
 
   M = {
-    proj, color, r,
+    proj, color, r, svg, gLand,
+    zt: mapZoom.w === w ? mapZoom.t : d3.zoomIdentity,
     gDots: svg.append("g"),
     gLabels: svg.append("g").attr("pointer-events", "none"),
     strip: buildStrip(lo, hi, color)
   };
+
+  // zooming moves the land as a picture but re-places the dots and labels, so the dots keep
+  // their size and the labels stay readable at every zoom level
+  const zoom = d3.zoom().scaleExtent([1, 8])
+    .translateExtent([[0, 0], [w, height]]).extent([[0, 0], [w, height]])
+    // on a touch screen one finger scrolls the page until the map is zoomed in; two pinch
+    .filter(ev => !ev.button && (!ev.touches || ev.touches.length > 1 || M.zt.k > 1))
+    .on("zoom", ev => {
+      M.zt = ev.transform;
+      mapZoom = { t: ev.transform, w };
+      applyZoom();
+      updateMap(0);
+    });
+  svg.call(zoom).on("dblclick.zoom", null);
+  M.zoom = zoom;
+  applyZoom();
+  d3.select("#zoom-in").on("click", () => svg.transition().duration(350).call(zoom.scaleBy, 1.8));
+  d3.select("#zoom-out").on("click", () => svg.transition().duration(350).call(zoom.scaleBy, 1 / 1.8));
+  d3.select("#zoom-reset").on("click", () => svg.transition().duration(450).call(zoom.transform, d3.zoomIdentity));
+  svg.call(zoom.transform, M.zt);
   updateMap(0);
+}
+
+function applyZoom() {
+  const t = M.zt;
+  M.gLand.attr("transform", t);
+  const zoomed = t.k > 1.01;
+  d3.select("#chart-map").classed("is-zoomed", zoomed)
+    .select("svg").style("touch-action", zoomed ? "none" : "pan-y");
+  d3.select("#zoom-out").property("disabled", !zoomed);
+  d3.select("#zoom-reset").property("disabled", !zoomed);
 }
 
 // move the map and strip to state.year and state.scenario over ms milliseconds
@@ -307,13 +524,15 @@ function updateMap(ms = 0, ease = d3.easeCubicOut) {
   const { proj, color, r } = M;
   const t = d3.transition().duration(ms).ease(ease);
   const pts = D.cities.map(c => ({ ...c, v: at(c.city, state.scenario, state.year), p: proj([c.lon, c.lat]) }))
-    .filter(c => c.p && c.v != null);
+    .filter(c => c.p && c.v != null)
+    .map(c => ({ ...c, p: M.zt.apply(c.p) }));
 
   M.gDots.selectAll("circle").data(pts, d => d.city)
     .join(enter => cityDots(enter)
       .attr("cx", d => d.p[0]).attr("cy", d => d.p[1])
       .attr("r", d => r(d.v)).attr("fill", d => color(d.v)))
     .classed("is-selected", d => d.city === state.city)
+    .attr("cx", d => d.p[0]).attr("cy", d => d.p[1])
     .sort((a, b) => d3.descending(a.v, b.v))   // big dots first, so small ones stay clickable on top
     .transition(t)
     .attr("r", d => r(d.v)).attr("fill", d => color(d.v));
@@ -328,6 +547,12 @@ function updateMap(ms = 0, ease = d3.easeCubicOut) {
   ranked.slice(-3).forEach(d => named.set(d.city, d));
   const pinned = pts.find(d => d.city === state.city);
   if (pinned) named.set(pinned.city, pinned);
+  // zoomed in, there is room to name every city in view, which is the point of zooming
+  if (M.zt.k >= 1.8) {
+    const [mw, mh] = [+M.svg.attr("viewBox").split(" ")[2], +M.svg.attr("viewBox").split(" ")[3]];
+    pts.filter(d => d.p[0] > 0 && d.p[0] < mw && d.p[1] > 0 && d.p[1] < mh)
+      .forEach(d => named.set(d.city, d));
+  }
 
   M.gLabels.selectAll("*").remove();
   const isPin = d => d.city === state.city;
@@ -337,7 +562,7 @@ function updateMap(ms = 0, ease = d3.easeCubicOut) {
   labels.append("text")
     .attr("class", d => "note" + (isPin(d) ? " note-strong" : " halo"))
     .attr("dy", "0.33em")
-    .text(d => `${d.city} ${signed(d.v)}°`);
+    .text(d => (isPin(d) || M.zt.k >= 1.8 ? `${dishOf(d.city)[0]} ` : "") + `${d.city} ${signed(d.v)}°`);
   // neighbours like London and Paris, or Riyadh and Tehran, would print on top of each other
   // or across each other's dots. each label tries right of its dot, then left, above and
   // below, and keeps the spot that runs into the fewest labels (counted heavily) and dots.
@@ -392,9 +617,13 @@ function buildStrip(lo, hi, color) {
 
   // the color key: one solid block per bin, lined up with the axis below it
   const edges = [lo, ...WARM_BINS.filter(t => t > lo && t < hi), hi];
-  g.append("g").selectAll("rect").data(d3.pairs(edges)).join("rect")
+  const probe = g.append("g").attr("class", "probe");
+  probe.append("rect").attr("class", "probe-tube").attr("x", x(lo) - 2).attr("width", x(hi) - x(lo) + 6)
+    .attr("y", barY - 2).attr("height", 10).attr("rx", 5);
+  probe.selectAll("rect.probe-fill").data(d3.pairs(edges)).join("rect").attr("class", "probe-fill")
     .attr("x", ([a]) => x(a)).attr("width", ([a, b]) => x(b) - x(a))
-    .attr("y", barY).attr("height", 6).attr("fill", ([a]) => color(a));
+    .attr("y", barY + 1).attr("height", 4).attr("fill", ([a]) => color(a));
+  probe.append("circle").attr("class", "probe-bulb").attr("cx", x(lo) - 2).attr("cy", barY + 3).attr("r", 7).attr("fill", color(lo));
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${barY + 8})`)
     .call(d3.axisBottom(x).ticks(Math.min(hi - lo, 10)).tickFormat(d => (d > 0 ? "+" : "") + d + "°")
       .tickSizeOuter(0))
@@ -447,13 +676,16 @@ function setYear(y, ms, ease) {
 
 function playButton(on) {
   const b = document.getElementById("play");
-  b.innerHTML = on ? "&#10074;&#10074; Pause" : "&#9654; Play";
+  b.innerHTML = on ? "&#10074;&#10074; Pause" : "&#9654; Start timer";
   b.setAttribute("aria-label", on ? "Pause" : "Play years 1950 to 2100");
   b.classList.toggle("is-on", on);
 }
 
+// the stove roars while the timer runs, louder on high heat
+let playFire = null;
 function stopPlay() {
   if (playTimer) { playTimer.stop(); playTimer = null; }
+  if (playFire) { playFire.stop(); playFire = null; }
   playButton(false);
 }
 
@@ -461,13 +693,49 @@ function startPlay() {
   // from the default 2095, or anywhere near the end, Play means "run the whole century"
   if (state.year >= 2090) setYear(1950, 0);
   playButton(true);
+  playFire = sfx.fire(Infinity, state.scenario === "ssp585" ? 0.9 : 0.45);
   playTimer = d3.interval(() => {
     if (state.year >= 2100) return stopPlay();
     setYear(state.year + 1, PLAY_MS, d3.easeLinear);
   }, PLAY_MS);
 }
 
+// Out of the oven: the dish served on plates, each browned to the warming it stands for.
+// Two plates on the savings slide (high heat, low heat), one per model on the four ovens
+// slide, and the finished dish with cutlery on the chef's note.
+const FORK = `<svg class="cutlery" viewBox="0 0 14 70" aria-hidden="true"><path d="M3 3v16M7 3v16M11 3v16M3 19q4 7 8 0M7 22v45"/></svg>`;
+const KNIFE = `<svg class="cutlery" viewBox="0 0 14 70" aria-hidden="true"><path class="blade" d="M5 36V4q9 6 4 32z"/><path d="M7 36v31"/></svg>`;
+const SMOKE = '<div class="smoke" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+function plate({ v, title, cls = "", color, cutlery = false, steam = false }) {
+  const cook = cookOf(v).toFixed(3);
+  // smoke rises off any plate that came out well done or worse, thicker the more burnt
+  const dish = `<div class="plate" style="--cook:${cook}">` +
+    (steam ? '<div class="steam"><i></i><i></i><i></i></div>' : "") + SMOKE +
+    `<span class="plate-food" style="--cook:${cook}">${dishOf(state.city)[0]}</span></div>`;
+  return `<div class="plate-set ${cls}">` +
+    (cutlery ? `<div class="setting">${FORK}${dish}${KNIFE}</div>` : dish) +
+    `<p class="tent"${color ? ` style="--tent:${color}"` : ""}><b>${title}</b>` +
+    `<span>+${v.toFixed(1)}° · ${donenessOf(v)}</span></p></div>`;
+}
+function renderPlates() {
+  const c = focusCity();
+  if (!c) return;
+  const hi = endAvg(path(c.city, "ssp585")), lo = endAvg(path(c.city, "ssp126"));
+  const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  set("plates-saves",
+    plate({ v: hi, title: "High heat", color: seriesColor(2), cutlery: true, steam: true }) +
+    `<p class="saved hand">saves<br><b>${(hi - lo).toFixed(1)}°</b></p>` +
+    plate({ v: lo, title: "Turned down", color: seriesColor(1), cutlery: true }));
+  set("plates-ovens", MODELS
+    .map((m, i) => ({ m, i, v: endAvg(path(c.city, "ssp585", m)) }))
+    .map(d => plate({ v: d.v, title: d.m, color: modelColor(d.i), cls: "small" })).join(""));
+  set("plates-final", plate({ v: hi, title: `${c.city}, 2100`, cls: "big", cutlery: true, steam: true }) +
+    `<p class="bon hand">Bon appétit?</p>`);
+}
+
 function draw() {
+  renderDoneness();
+  renderPlates();
   drawGuess();
   mapChart();
 
@@ -480,6 +748,7 @@ function draw() {
     { name: "30-city mean", color: css("--muted"), dash: "4 3", values: meanHi }
   ], {
     yLabel: `${state.city}, low and high emissions`,
+    doneness: true,
     annotate: c => {
       const hi = endAvg(cityHi), lo = endAvg(cityLo);
       gapBracket(c, hi, lo, ["low emissions", `saves ${(hi - lo).toFixed(1)}°`]);
@@ -487,13 +756,13 @@ function draw() {
   });
 
   const allModels = MODELS.map((m, i) => ({
-    name: m, color: seriesColor(i + 1), values: path(state.city, "ssp585", m)
+    name: m, color: modelColor(i), values: path(state.city, "ssp585", m)
   }));
   const span = d3.extent(allModels.flatMap(s => s.values), d => d.y);
   const shown = allModels.filter(s => state.models.has(s.name));
 
   lineChart("#chart-models", 320, shown, {
-    yLabel: `${state.city}, high emissions, by model`, yDomain: span,
+    yLabel: `${state.city}, high emissions, by model`, yDomain: span, doneness: true,
     annotate: c => {
       if (shown.length < 2) return;
       const ends = shown.map(s => ({ s, v: endAvg(s.values) })).sort((a, b) => a.v - b.v);
@@ -526,12 +795,18 @@ function draw() {
       state.models.add(name);
     }
     draw();
-  });
+  }, ovenIcon);
 }
+
+// the data can come back from the cache before the later scripts (guess, story, deck)
+// have run, so setup also waits for the page to finish parsing
+const pageReady = new Promise(r => document.readyState === "loading"
+  ? document.addEventListener("DOMContentLoaded", r, { once: true }) : r());
 
 Promise.all([
   d3.csv("data/city_temps.csv", d3.autoType),
-  d3.json("data/world_countries.json")
+  d3.json("data/world_countries.json"),
+  pageReady
 ]).then(([rows, world]) => {
   prepare(rows, world);
 
@@ -542,6 +817,7 @@ Promise.all([
   picks.property("value", state.city);
   picks.on("change", e => setCity(e.target.value));
   fitHeroPick();
+  renderDish();
 
   initGuess();
 
@@ -550,14 +826,20 @@ Promise.all([
   slider.oninput = e => { stopPlay(); setYear(+e.target.value, 120); };
   document.getElementById("play").onclick = () => (playTimer ? stopPlay() : startPlay());
   document.querySelectorAll("input[name=scen]").forEach(r => {
-    r.onchange = e => { state.scenario = e.target.value; updateMap(500); };
+    r.onchange = e => { state.scenario = e.target.value; updateMap(500); sfx.tick(); };
   });
+  // the stove knob is a big target for the same two radios: a click turns it to the other side
+  document.getElementById("knob").onclick = () => {
+    const other = document.querySelector(`input[name=scen]:not([value=${state.scenario}])`);
+    other.checked = true;
+    other.dispatchEvent(new Event("change"));
+  };
 
   draw();
   initScrolly();
+  deck.ready();
 
   let t;
   const redraw = () => { clearTimeout(t); t = setTimeout(draw, 150); };
   addEventListener("resize", redraw);
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
 });

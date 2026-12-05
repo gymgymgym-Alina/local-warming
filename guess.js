@@ -22,6 +22,8 @@ function lockGuess(v) {
   state.guesses.set(c.city, v);
   drawGuess(true);
   if (typeof refreshStory === "function") refreshStory();
+  // the oven above was holding back the answer; now the dish cooks to 2100
+  if (typeof playHero === "function") playHero();
 }
 
 function guessSentence(c, v) {
@@ -44,7 +46,7 @@ function guessSentence(c, v) {
         ? "Some cities will see your number, though. They are the grey ticks to the right."
         : `That is more than any city here, even ${hottest.city} at +${fmt1(hottest.end)}°.`);
   }
-  return s + " Now scroll to see what that looks like.";
+  return s + ` That is <b>${donenessOf(a)}</b>. Watch it cook.`;
 }
 
 function drawGuess(animate = false) {
@@ -73,8 +75,10 @@ function drawGuess(animate = false) {
 
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${ty + 12})`)
     .call(d3.axisBottom(x).ticks(GUESS_MAX).tickFormat(d => `+${d}°`).tickSizeOuter(0));
+  // the scale is a thermometer: a glass tube with its bulb at zero, filled when the answer comes in
   svg.append("rect").attr("class", "guess-track")
     .attr("x", x(0)).attr("y", ty - 6).attr("width", x(GUESS_MAX) - x(0)).attr("height", 12).attr("rx", 6);
+  const bulb = svg.append("circle").attr("class", "guess-bulb").attr("cx", x(0)).attr("cy", ty).attr("r", 11);
 
   const actions = document.querySelector(".guess-actions");
   const result = document.getElementById("guess-result");
@@ -91,8 +95,15 @@ function drawGuess(animate = false) {
     others.append("text").attr("class", "split-label").attr("x", x(0)).attr("y", h - 4)
       .text("grey ticks: the other 29 cities");
 
-    const bar = svg.append("rect").attr("x", x(0)).attr("y", ty - 6).attr("height", 12).attr("rx", 6)
+    const bar = svg.append("rect").attr("x", x(0)).attr("y", ty - 4).attr("height", 8).attr("rx", 4)
       .attr("fill", color(c.end)).attr("width", 0);
+    bulb.transition().duration(ms ? 300 : 0).attr("fill", color(c.end)).style("stroke", color(c.end));
+    // the city's dish comes out where the mercury stops, browned to its doneness
+    const dish = svg.append("text").attr("class", "guess-dish").attr("text-anchor", "middle")
+      .attr("x", x(c.end)).attr("y", ty + 1).attr("dy", "0.35em")
+      .style("--cook", cookOf(c.end).toFixed(3)).attr("opacity", 0)
+      .text(dishOf(c.city)[0]);
+    dish.transition().delay(ms * 0.9).duration(ms ? 300 : 0).attr("opacity", 1);
     const label = svg.append("g").attr("opacity", 0);
     pin(label, x(c.end), 42, `${c.city}: <tspan class="note-strong">+${fmt1(c.end)}°</tspan>`);
 
