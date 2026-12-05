@@ -74,7 +74,8 @@ function drawGuess(animate = false) {
   };
 
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${ty + 12})`)
-    .call(d3.axisBottom(x).ticks(GUESS_MAX).tickFormat(d => `+${d}°`).tickSizeOuter(0));
+    // every degree when there is room, every other one on a narrow scale
+    .call(d3.axisBottom(x).ticks(w < 380 ? GUESS_MAX / 2 : GUESS_MAX).tickFormat(d => `+${d}°`).tickSizeOuter(0));
   // the scale is a thermometer: a glass tube with its bulb at zero, filled when the answer comes in
   svg.append("rect").attr("class", "guess-track")
     .attr("x", x(0)).attr("y", ty - 6).attr("width", x(GUESS_MAX) - x(0)).attr("height", 12).attr("rx", 6);

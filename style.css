@@ -1723,14 +1723,33 @@ body[data-room="table"] .pendant { opacity: 1; transform: none; }
 /* ---------- the notes sit on the cupboard door, below the drawer, inside its edges ---------- */
 
 @media (min-width: 901px) {
+  /* centred inside the door's raised panel, with the same margin on both sides. The door
+     runs from below the drawer to the foot of the cabinet, so its middle sits 23px below the
+     slide's; a top margin twice that, less the slide's own bottom padding, centres it on the door */
   .slide-oven .story-cards, .slide-oven .guess-side, .slide-oven .stove {
-    align-self: start;
-    margin: 66px 30px 0 16px;
+    align-self: center;
+    margin: 64px 34px 0 22px;
+    /* deck.js measures how far off the door's middle the column is and moves it over */
+    position: relative; left: var(--col-shift, 0px);
   }
-  .slide-oven .stove { margin-top: 64px; }
+  /* each story card is centred in the stack, so a short one sits mid-door rather than up top;
+     the ruling is a touch closer so the longest card still fits inside the panel */
+  .slide-oven .step { align-self: center; }
+  .slide-oven .step-inner, .slide-oven .paper-note { --rule: 1.56rem; }
+  .slide-oven .step-inner p:not(.kicker), .slide-oven .guess-side .paper-note p:not(.kicker) { font-size: 0.98rem; }
+  .slide-oven .step-inner h2 { font-size: 1.5rem; }
+  /* square to the door, so their edges run parallel with the panel's */
+  .slide-oven .paper-note, .slide-oven.slide-story .step-inner, .slide-oven .guess-side .paper-note { transform: none; }
+  /* the guess scale: a dark plate set into the door, the same width as the note above it */
+  .slide-oven .guess-fig {
+    background: rgba(16, 11, 7, 0.82); border-radius: 4px; padding: 0.7rem 0.8rem 0.8rem;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 220, 170, 0.08);
+  }
   /* the kitchen's column is the fullest, so its note and stove pack a little tighter */
-  #kitchen .stove .paper-note { margin-bottom: 0.8rem; padding-top: 0.8rem; padding-bottom: 0.7rem; }
+  #kitchen .stove .paper-note { margin-bottom: 0.5rem; padding-top: 0.8rem; padding-bottom: 0.7rem; }
+  #kitchen .stove .doneness { margin-top: 0.5rem; font-size: 0.74rem; gap: 0.15rem 0.6rem; padding: 0.35rem 0.5rem; }
   #kitchen .stove .paper-note h2 { font-size: 1.3rem; margin-bottom: 0.1rem; }
+  #kitchen .stove { margin-top: 52px; }
   #kitchen .stove-panel { padding: 10px 14px 12px; }
   #kitchen .knob-field { margin-bottom: 0.4rem; gap: 0.3rem 0.8rem; }
   #kitchen .timer { padding-top: 0.6rem; }
@@ -1764,4 +1783,266 @@ body[data-room="table"] .pendant { opacity: 1; transform: none; }
   .bar-pick .pill-select select { max-width: 7.4rem; }
   .sound-btn { width: 32px; height: 32px; }
   .sound-btn svg { width: 18px; height: 18px; }
+}
+
+/* ---------- the recipe book: the glossary and the kitchen notes are an open cookbook
+   lying on a wooden counter. Two cream pages meet at a shaded spine with a ribbon in the
+   gutter; the text flows down the left page and on to the right, as in a printed book ---------- */
+
+#glossary, #notes {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 9px, rgba(255, 215, 170, 0.03) 9px 11px, transparent 11px 23px),
+    repeating-linear-gradient(1.2deg, transparent 0 63px, rgba(0, 0, 0, 0.18) 63px 65px, transparent 65px 150px),
+    radial-gradient(120% 80% at 50% 45%, #3b2617, #24170e 70%, #160e08);
+}
+.slide-inner.book-wrap { max-width: 68rem; padding: 1rem 1.5rem 3.3rem; }
+
+.book {
+  --cover: #6b2219;
+  --cream: #f3ead6;
+  --red: #9b2c1c;
+  --ink: #2c2118; --ink-2: #4a3c30; --muted: #8a7a68;
+  --ring: rgba(80, 50, 20, 0.2); --surface: #fffaf0;
+  position: relative;
+  padding: 11px 13px 13px;
+  border-radius: 7px 7px 9px 9px;
+  /* cloth cover with worn corners, showing past the pages */
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 4px),
+    linear-gradient(180deg, #7a2a1f, var(--cover) 40%, #521910);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 3px 0 #3b0f09, inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  color: var(--ink);
+}
+.book .pages {
+  position: relative;
+  padding: 2.5rem 3.1rem 2.9rem;
+  column-count: 2; column-gap: 6.2rem; column-fill: balance;
+  border-radius: 3px;
+  background:
+    /* each page curls down into the spine and darkens at its outer edge */
+    linear-gradient(90deg,
+      rgba(90, 60, 25, 0.16) 0, transparent 2.5%,
+      transparent 42%, rgba(110, 75, 35, 0.12) 46.5%, rgba(70, 45, 20, 0.34) 49.3%, rgba(40, 25, 10, 0.55) 50%,
+      rgba(70, 45, 20, 0.34) 50.7%, rgba(110, 75, 35, 0.12) 53.5%, transparent 58%,
+      transparent 97.5%, rgba(90, 60, 25, 0.16) 100%),
+    /* a few old splashes and foxing, as on a cookbook that gets used */
+    radial-gradient(3.2rem 2.6rem at 84% 86%, rgba(170, 110, 40, 0.13), rgba(170, 110, 40, 0.05) 70%, transparent 72%),
+    radial-gradient(1.1rem 1rem at 9% 14%, rgba(150, 95, 40, 0.12), transparent 75%),
+    radial-gradient(60% 50% at 30% 70%, rgba(200, 170, 120, 0.12), transparent),
+    var(--cream);
+  /* the stack of pages under the open ones, on both sides */
+  box-shadow:
+    -2px 2px 0 -1px #e6dac2, 2px 2px 0 -1px #e6dac2,
+    -4px 4px 0 -2px #d8c9ab, 4px 4px 0 -2px #d8c9ab,
+    -6px 6px 0 -3px #e6dac2, 6px 6px 0 -3px #e6dac2,
+    0 8px 6px -4px rgba(0, 0, 0, 0.45);
+}
+
+/* the ribbon bookmark lies in the gutter and hangs out past the bottom of the book */
+.book .ribbon {
+  position: absolute; z-index: 2;
+  left: calc(50% + 9px); top: -4px; bottom: -46px;
+  width: 15px;
+  background: linear-gradient(90deg, #8f1b14, #c2352a 45%, #a3241b 70%, #7d1610);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%);
+  box-shadow: 2px 0 3px rgba(0, 0, 0, 0.3);
+  transform: rotate(1.4deg); transform-origin: top;
+}
+.book .runhead, .book .folio {
+  position: absolute; z-index: 1;
+  width: calc(50% - 7rem); text-align: center;
+  font: italic 400 0.78rem/1 var(--serif); color: #8d7b63;
+  letter-spacing: 0.04em;
+}
+.book .runhead { top: 1.55rem; text-transform: lowercase; font-variant: small-caps; letter-spacing: 0.12em; }
+.book .folio { bottom: 1.4rem; font-size: 0.85rem; }
+.book .l { left: calc(13px + 3.1rem); }
+.book .r { right: calc(13px + 3.1rem); }
+
+/* type: a printed cookbook. Serif body, chapter titles in the deck's display face, red accents */
+.book p, .book dd { font: 400 0.92rem/1.5 var(--serif); color: var(--ink-2); }
+.book .kicker {
+  font: italic 600 0.95rem var(--serif); color: var(--red);
+  letter-spacing: 0.14em; text-transform: uppercase;
+  text-align: center; margin: 0.4rem 0 0.35rem;
+}
+.book .kicker::before, .book .kicker::after { content: "—"; margin: 0 0.5em; opacity: 0.55; letter-spacing: 0; }
+.book h2 {
+  text-align: center; color: #3b1a10;
+  font-size: clamp(1.5rem, 2.3vw, 1.85rem);
+  margin: 0 0 0.2rem;
+}
+.book .pages > h2::after {
+  content: "\2766"; display: block;
+  font: 1.05rem/1 var(--serif); color: var(--red); opacity: 0.8; margin-top: 0.3rem;
+}
+.book .pages > h2 + p { text-align: center; font-style: italic; margin: 0.3rem 0 0.9rem; }
+.book b { color: var(--ink); }
+.book .code { color: var(--muted); font-family: var(--serif); font-weight: 600; }
+.book .term { text-decoration-color: rgba(120, 80, 40, 0.55); }
+.book .term:hover, .book .term[aria-expanded="true"] { text-decoration-color: var(--red); }
+
+/* the two pathways are handwritten recipe cards tucked into the page */
+.book .pathway-cards { display: flex; flex-direction: column; gap: 0.8rem; margin: 0.2rem 0.3rem 1.1rem; }
+.book .pathway-card {
+  --rule: 1.5rem;
+  position: relative; break-inside: avoid;
+  padding: 0.55rem 0.9rem 0.45rem;
+  border: 0; border-radius: 2px;
+  background:
+    linear-gradient(180deg, transparent 2.05rem, rgba(200, 60, 50, 0.55) 2.05rem 2.15rem, transparent 2.15rem),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--rule) - 1px), rgba(70, 120, 190, 0.28) calc(var(--rule) - 1px) var(--rule)) 0 0.65rem,
+    #fffcf4;
+  border-top: 5px solid var(--c);
+  box-shadow: 0 2px 5px rgba(60, 35, 10, 0.25), 0 0 0 1px rgba(60, 35, 10, 0.08);
+  transform: rotate(-0.8deg);
+}
+.book .pathway-card.is-high { transform: rotate(0.7deg); margin-left: 0.6rem; }
+.book .pathway-card.is-low { --c: #2f78d0; }
+.book .pathway-card.is-high { --c: #c9501f; }
+.book .pathway-card .pathway-name { font: 700 1.05rem/1.5rem var(--pen); color: var(--ink); margin: 0 0 0.2rem; }
+.book .pathway-card p:not(.pathway-name) { font: 400 0.93rem/var(--rule) var(--pen); color: #2f3a52; margin: 0; }
+.book .pathway-card .code { font: 400 0.82em var(--clock); color: var(--c); margin-left: 0.4rem; }
+
+/* the glossary words, set like entries in a recipe index */
+.book .terms { margin: 0; }
+.book .entry { break-inside: avoid; padding: 0.45rem 0 0.5rem; border-top: 1px dotted rgba(110, 75, 40, 0.35); }
+.book .entry:first-child { border-top: 0; padding-top: 0; }
+.book .terms dt {
+  font: 600 1.02rem var(--serif); color: var(--red);
+  font-variant: small-caps; letter-spacing: 0.03em; margin: 0 0 0.15rem;
+}
+.book .terms dd { margin: 0; }
+
+/* the notes: an introduction with a drop cap, then the writeup as a method with numbered steps */
+.book .data-note { counter-reset: none; }
+.book .data-note p:first-child::first-letter {
+  float: left; font: 3.3rem/0.8 var(--display); color: var(--red);
+  margin: 0.32rem 0.45rem 0 0;
+}
+.book .data-note p + p { text-indent: 1.4em; }
+.book .writeup { border: 0; margin: 1.5rem 0 0; padding: 0; counter-reset: step; }
+.book .writeup h2 {
+  font: italic 600 0.95rem var(--serif); color: var(--red);
+  letter-spacing: 0.14em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 0.7rem; margin: 0 0 0.6rem;
+  break-after: avoid;
+}
+.book .writeup h2::before, .book .writeup h2::after { content: ""; flex: 1; border-top: 1px solid rgba(155, 44, 28, 0.35); }
+.book .writeup h3 {
+  counter-increment: step;
+  font: 600 1.08rem/1.3 var(--serif); color: #3b1a10;
+  margin: 1.1rem 0 0.45rem; break-after: avoid;
+  display: flex; gap: 0.55rem; align-items: baseline;
+}
+.book .writeup h3::before {
+  content: counter(step);
+  flex: none; display: inline-grid; place-items: center;
+  width: 1.55rem; height: 1.55rem; border-radius: 50%;
+  background: var(--red); color: #fbeedd;
+  font: 700 0.85rem/1 var(--serif); transform: translateY(-0.1rem);
+}
+.book .writeup p { font-size: 0.93rem; text-align: justify; hyphens: auto; }
+.book footer {
+  break-inside: avoid;
+  margin: 1.4rem 0 0; padding: 0.8rem 0.9rem 0.1rem;
+  border: 1px solid rgba(155, 44, 28, 0.35); border-radius: 3px;
+  outline: 1px solid rgba(155, 44, 28, 0.2); outline-offset: 3px;
+  text-align: center;
+}
+.book footer::before {
+  content: "From the kitchen of"; display: block;
+  font: italic 400 1rem var(--pen); color: var(--red); margin-bottom: 0.15rem;
+}
+.book footer p { font-size: 0.82rem; color: var(--ink-2); }
+
+/* on a wider screen the book is one screen tall and the text that does not fit goes on to
+   the next spread (deck.js turns the pages) */
+@media (min-width: 761px) {
+  .slide-inner.book-wrap { flex: 1; min-height: 0; max-height: 50rem; display: flex; flex-direction: column; margin: 0 auto; }
+  .book { flex: 1; min-height: 22rem; display: flex; flex-direction: column; }
+  .book .pages { flex: 1; min-height: 0; column-fill: auto; overflow: hidden; }
+}
+
+/* turning the page: the corner of each page, with a pencilled note */
+.book .page-turn {
+  position: absolute; z-index: 4; bottom: 13px;
+  width: 9rem; height: 3.3rem;
+  border: 0; padding: 0; background: none; cursor: pointer;
+  font: 400 0.95rem var(--pen); color: var(--red);
+}
+.book .page-turn[hidden] { display: none; }
+.book .page-turn.fwd { right: 13px; }
+.book .page-turn.back { left: 13px; }
+.book .page-turn span { position: absolute; bottom: 0.55rem; white-space: nowrap; transition: transform 0.2s; }
+.book .page-turn.fwd span { right: 2.7rem; }
+.book .page-turn.back span { left: 2.7rem; }
+.book .page-turn:hover span, .book .page-turn:focus-visible span { transform: translateX(var(--nudge)); }
+.book .page-turn.fwd { --nudge: 3px; }
+.book .page-turn.back { --nudge: -3px; }
+.book .page-turn:focus-visible { outline: none; }
+.book .page-turn:focus-visible span { outline: 2px solid var(--red); outline-offset: 2px; border-radius: 2px; }
+/* the dog-eared corner, folded back so the page underneath shows */
+.book .page-turn::after {
+  content: ""; position: absolute; bottom: 0; width: 2.1rem; height: 2.1rem;
+  transition: width 0.2s, height 0.2s;
+}
+.book .page-turn.fwd::after {
+  right: 0;
+  background: linear-gradient(315deg, #2a120c 0 49%, #e2d3b4 50%, #f4ead4 72%, #d8c6a3);
+  box-shadow: -2px -2px 4px rgba(60, 35, 10, 0.25);
+  border-top-left-radius: 3px;
+}
+.book .page-turn.back::after {
+  left: 0;
+  background: linear-gradient(45deg, #2a120c 0 49%, #e2d3b4 50%, #f4ead4 72%, #d8c6a3);
+  box-shadow: 2px -2px 4px rgba(60, 35, 10, 0.25);
+  border-top-right-radius: 3px;
+}
+.book .page-turn:hover::after { width: 2.6rem; height: 2.6rem; }
+
+/* the page in mid-turn: blank paper swinging over the spine */
+.book .flip {
+  position: absolute; z-index: 3; top: 11px; bottom: 13px; width: calc(50% - 13px);
+  pointer-events: none; visibility: hidden;
+  background: linear-gradient(90deg, #e9dcc0, var(--cream) 30%, #efe3cb);
+  backface-visibility: visible;
+}
+.book .flip.fwd { visibility: visible; left: 50%; transform-origin: 0 50%; animation: page-fwd 0.56s cubic-bezier(.45, .05, .4, 1) forwards; }
+.book .flip.bwd { visibility: visible; left: 13px; transform-origin: 100% 50%; animation: page-bwd 0.56s cubic-bezier(.45, .05, .4, 1) forwards; }
+@keyframes page-fwd {
+  0% { transform: perspective(2200px) rotateY(0); opacity: 0; filter: brightness(1); }
+  12% { opacity: 1; }
+  50% { filter: brightness(0.78); }
+  88% { opacity: 1; }
+  100% { transform: perspective(2200px) rotateY(-180deg); opacity: 0; filter: brightness(1); }
+}
+@keyframes page-bwd {
+  0% { transform: perspective(2200px) rotateY(0); opacity: 0; filter: brightness(1); }
+  12% { opacity: 1; }
+  50% { filter: brightness(0.78); }
+  88% { opacity: 1; }
+  100% { transform: perspective(2200px) rotateY(180deg); opacity: 0; filter: brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) { .book .flip.fwd, .book .flip.bwd { animation-duration: 0.01s; } }
+
+/* on a phone the book is open to a single page */
+@media (max-width: 760px) {
+  .slide-inner.book-wrap { padding: 1rem 0.7rem 3rem; }
+  .book { padding: 8px 8px 10px; }
+  .book .pages {
+    column-count: 1; min-height: 0;
+    padding: 2.4rem 1.3rem 2.8rem;
+    background:
+      linear-gradient(90deg, rgba(70, 45, 20, 0.3) 0, rgba(110, 75, 35, 0.1) 4%, transparent 9%, transparent 96%, rgba(90, 60, 25, 0.16) 100%),
+      radial-gradient(1.1rem 1rem at 88% 10%, rgba(150, 95, 40, 0.12), transparent 75%),
+      var(--cream);
+    box-shadow: 2px 2px 0 -1px #e6dac2, 4px 4px 0 -2px #d8c9ab, 6px 6px 0 -3px #e6dac2, 0 8px 6px -4px rgba(0, 0, 0, 0.45);
+  }
+  .book .ribbon { left: auto; right: 1.4rem; top: -4px; bottom: auto; height: 3.4rem; transform: none; }
+  .book .runhead.l, .book .folio.l { display: none; }
+  .book .r { right: auto; left: 0; width: 100%; }
+  .book .runhead { top: 1.2rem; }
+  .book .folio { bottom: 1.1rem; }
+  .book .writeup p { text-align: left; }
 }

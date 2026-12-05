@@ -1,7 +1,7 @@
-// Kitchen sounds, made on the spot with the Web Audio API, so there are no files to load:
-// the knob's click, the oven light and the table lamp switching, ice clinking out of the
-// dispenser, fire roaring as a dish cooks, a magnet snapping onto the fridge, and the
-// diner munching. A speaker button in the panel mutes it all, and the page remembers.
+// Kitchen sounds. Most are made on the spot with the Web Audio API: the knob's click, the
+// oven light and the table lamp switching, ice clinking out of the dispenser, fire roaring
+// as a dish cooks, a magnet snapping onto the fridge, a cookbook's page turning. The diner's
+// chewing is a recording (sounds/chew.mp3). A speaker button in the panel mutes it all, and the page remembers.
 // Browsers only allow sound after a click or a key press, so nothing plays before that.
 
 const sfx = (() => {
@@ -146,30 +146,55 @@ const sfx = (() => {
     tone(c, t, { freq: 320, to: 180, dur: 0.06, type: "triangle", gain: 0.12 });
   }
 
-  // the diner: three crunchy bites, then a pleased "mmm"
+  // a cookbook page turning: a papery swish that rises as the page lifts, and a soft flap as
+  // it lands on the other side
+  function page() {
+    const c = ac(); if (!c) return;
+    const t = c.currentTime;
+    const src = c.createBufferSource();
+    src.buffer = noiseBuf; src.loop = true;
+    const f = c.createBiquadFilter();
+    f.type = "bandpass"; f.Q.value = 0.8;
+    f.frequency.setValueAtTime(900, t);
+    f.frequency.exponentialRampToValueAtTime(3800, t + 0.22);
+    f.frequency.exponentialRampToValueAtTime(1600, t + 0.42);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.16, t + 0.12);
+    g.gain.linearRampToValueAtTime(0.1, t + 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
+    src.connect(f).connect(g).connect(master);
+    src.start(t, Math.random() * 1.2);
+    src.stop(t + 0.52);
+    hiss(c, t + 0.46, { dur: 0.06, type: "lowpass", freq: 700, gain: 0.22 });
+  }
+
+  // the diner chewing: a real recording, "Munching Food" by Kodack on Freesound
+  // (freesound.org/s/256311, CC0). It loads after the first click and plays its busiest
+  // three seconds, fading out at the end
+  const CHEW = { url: "sounds/chew.mp3", from: 0.3, len: 2.8 };
+  let chewBuf = null, chewLoading = null;
+  function loadChew() {
+    if (chewBuf || chewLoading || !ctx) return chewLoading;
+    chewLoading = fetch(CHEW.url)
+      .then(r => r.arrayBuffer())
+      .then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)))
+      .then(buf => { chewBuf = buf; })
+      .catch(() => { chewLoading = null; });
+    return chewLoading;
+  }
   function chomp() {
     const c = ac(); if (!c) return;
-    const t = c.currentTime + 0.15;
-    [0, 0.3, 0.6].forEach((s, i) => {
-      hiss(c, t + s, { dur: 0.11, freq: 650, q: 0.7, gain: 0.5 });
-      hiss(c, t + s + 0.01, { dur: 0.06, freq: 2300, q: 1.2, gain: 0.22 });
-      hiss(c, t + s + 0.05, { dur: 0.04, freq: 3200, q: 2, gain: 0.12 });
-      tone(c, t + s, { freq: 95 - i * 6, to: 60, dur: 0.09, gain: 0.22 });
-    });
-    // "mmm": a hummed sawtooth through a soft filter, rising a little
-    const m = t + 1.0;
-    const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
-    o.type = "sawtooth";
-    o.frequency.setValueAtTime(150, m);
-    o.frequency.linearRampToValueAtTime(185, m + 0.35);
-    o.frequency.linearRampToValueAtTime(165, m + 0.7);
-    f.type = "lowpass"; f.frequency.value = 520;
-    g.gain.setValueAtTime(0.0001, m);
-    g.gain.linearRampToValueAtTime(0.09, m + 0.08);
-    g.gain.setValueAtTime(0.09, m + 0.5);
-    g.gain.exponentialRampToValueAtTime(0.0001, m + 0.75);
-    o.connect(f).connect(g).connect(master);
-    o.start(m); o.stop(m + 0.8);
+    if (!chewBuf) { loadChew()?.then(() => chewBuf && chomp()); return; }
+    const t = c.currentTime + 0.05;
+    const src = c.createBufferSource(), g = c.createGain();
+    src.buffer = chewBuf;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(1, t + 0.03);
+    g.gain.setValueAtTime(1, t + CHEW.len - 0.4);
+    g.gain.linearRampToValueAtTime(0.0001, t + CHEW.len);
+    src.connect(g).connect(master);
+    src.start(t, CHEW.from, CHEW.len);
   }
 
   // the speaker button in the panel
@@ -184,13 +209,13 @@ const sfx = (() => {
     try { localStorage.setItem("sound", on ? "on" : "off"); } catch (e) {}
     if (!on && ctx) ctx.suspend();
     sync();
-    if (on) toggle(true);
+    if (on) { toggle(true); loadChew(); }
   });
   sync();
   // the first click or key anywhere wakes the audio, so the next sound is ready to play
-  const wake = () => { ac(); };
+  const wake = () => { if (ac()) loadChew(); };
   addEventListener("pointerdown", wake, { once: true });
   addEventListener("keydown", wake, { once: true });
 
-  return { tick, toggle, ice, fire, clack, chomp };
+  return { tick, toggle, ice, fire, clack, chomp, page };
 })();

@@ -46,8 +46,18 @@ const deck = (() => {
     document.querySelectorAll(".slide-oven").forEach(sl => {
       const gl = sl.querySelector(".oven-glass");
       if (!gl || !gl.offsetWidth) return;
-      const split = gl.getBoundingClientRect().left - sl.getBoundingClientRect().left - 26;
+      const sr = sl.getBoundingClientRect();
+      const split = gl.getBoundingClientRect().left - sr.left - 26;
       sl.style.setProperty("--split", `${Math.max(0, split).toFixed(0)}px`);
+      // and the notes column slides sideways to sit centred on the cupboard door, however
+      // wide the screen (the content is centred in the slide, the cabinet starts at the wall)
+      const col = sl.querySelector(".story-cards, .guess-side, .stove");
+      const door = sl.querySelector(".cupboard");
+      if (!col || !door || innerWidth <= 900) { sl.style.setProperty("--col-shift", "0px"); return; }
+      const prev = parseFloat(sl.style.getPropertyValue("--col-shift")) || 0;
+      const c = col.getBoundingClientRect(), d = door.getBoundingClientRect();
+      const shift = (d.left + d.width / 2) - (c.left - prev + c.width / 2);
+      sl.style.setProperty("--col-shift", `${shift.toFixed(1)}px`);
     });
     const slide = entries[cur]?.el;
     const glass = slide?.querySelector(".oven-glass");
@@ -71,6 +81,76 @@ const deck = (() => {
   }
   addEventListener("resize", () => requestAnimationFrame(alignHandle));
 
+  // the recipe books (glossary and notes): on a wide screen the text runs down the left page
+  // and on to the right, and whatever does not fit goes on to the next spread. The reader
+  // turns the page with the corner of the page, the arrow keys, the wheel or a swipe; only
+  // once the last page is read do those move on to the next slide. On a phone the book is a
+  // single long page that scrolls
+  const books = new Map([...document.querySelectorAll(".book")].map(el => {
+    const pages = el.querySelector(".pages");
+    const folios = [...el.querySelectorAll(".folio")];
+    const first = +folios[0].textContent;
+    const flip = document.createElement("i");
+    flip.className = "flip"; flip.setAttribute("aria-hidden", "true");
+    const mk = (cls, text, aria) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = `page-turn ${cls}`; b.innerHTML = text;
+      b.setAttribute("aria-label", aria);
+      el.append(b);
+      return b;
+    };
+    el.append(flip);
+    const back = mk("back", "<span>&lsaquo; back a page</span>", "Turn back a page");
+    const fwd = mk("fwd", "<span>turn the page &rsaquo;</span>", "Turn the page");
+    let at = 0, busy = false;
+
+    const paged = () => getComputedStyle(pages).columnCount === "2";
+    const geom = () => {
+      const cs = getComputedStyle(pages);
+      const pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight);
+      const step = pages.clientWidth - pl - pr + parseFloat(cs.columnGap);
+      return { step, n: Math.max(1, Math.ceil((pages.scrollWidth - pl - 2) / step)) };
+    };
+    function sync() {
+      if (!paged()) { at = 0; pages.scrollLeft = 0; back.hidden = fwd.hidden = true; folios.forEach((f, k) => f.textContent = first + k); return; }
+      const { step, n } = geom();
+      at = Math.max(0, Math.min(n - 1, at));
+      pages.scrollLeft = at * step;
+      back.hidden = at === 0;
+      fwd.hidden = at === n - 1;
+      folios.forEach((f, k) => f.textContent = first + 2 * at + k);
+    }
+    // a page turned over: it lifts off one side, crosses the spine and lands on the other,
+    // and the new spread shows once the page stands on its edge
+    function turn(d) {
+      if (!paged() || busy) return busy;
+      const { n } = geom();
+      if (at + d < 0 || at + d > n - 1) return false;
+      busy = true;
+      if (typeof sfx !== "undefined") sfx.page();
+      flip.className = `flip ${d > 0 ? "fwd" : "bwd"}`;
+      setTimeout(() => { at += d; sync(); }, 260);
+      setTimeout(() => { flip.className = "flip"; busy = false; }, 560);
+      return true;
+    }
+    back.onclick = () => turn(-1);
+    fwd.onclick = () => turn(1);
+    // tabbing to a word on a later page brings that page round
+    pages.addEventListener("scroll", () => {
+      if (!paged() || busy) return;
+      const { step } = geom(), k = Math.round(pages.scrollLeft / step);
+      if (Math.abs(pages.scrollLeft - k * step) > 1 || k !== at) { at = k; sync(); }
+    });
+    addEventListener("resize", () => requestAnimationFrame(sync));
+    document.fonts?.ready.then(sync);
+    return [el.closest(".slide"), {
+      turn, sync,
+      open(end) { at = end ? Infinity : 0; sync(); }
+    }];
+  }));
+  // move on: a book turns its page first, anything else changes slide
+  const go = d => books.get(entries[cur]?.el)?.turn(d) || (d > 0 ? next() : prev());
+
   function show(i) {
     i = Math.max(0, Math.min(entries.length - 1, i));
     if (i === cur) return;
@@ -85,6 +165,7 @@ const deck = (() => {
         s.inert = !on;
       });
       e.el.scrollTop = 0;
+      books.get(e.el)?.open(before && slides.indexOf(before.el) > slides.indexOf(e.el));
       document.body.dataset.slide = e.el.id;
       // which room the reader is in: the corner switch and the lamp follow it
       const cl = e.el.classList;
@@ -174,16 +255,16 @@ const deck = (() => {
   addEventListener("keydown", e => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || ownsKeys(e.target)) return;
     const el = scroller();
-    let go = 0;
-    if (e.key === "ArrowRight" || e.key === "PageDown") go = 1;
-    else if (e.key === "ArrowLeft" || e.key === "PageUp") go = -1;
-    else if ((e.key === " " || e.key === "ArrowDown") && !e.shiftKey && atBottom(el)) go = 1;
-    else if ((e.key === "ArrowUp" || (e.key === " " && e.shiftKey)) && atTop(el)) go = -1;
+    let dir = 0;
+    if (e.key === "ArrowRight" || e.key === "PageDown") dir = 1;
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") dir = -1;
+    else if ((e.key === " " || e.key === "ArrowDown") && !e.shiftKey && atBottom(el)) dir = 1;
+    else if ((e.key === "ArrowUp" || (e.key === " " && e.shiftKey)) && atTop(el)) dir = -1;
     else if (e.key === "Home") { show(0); e.preventDefault(); return; }
     else if (e.key === "End") { show(entries.length - 1); e.preventDefault(); return; }
-    if (!go) return;
+    if (!dir) return;
     e.preventDefault();
-    go > 0 ? next() : prev();
+    go(dir);
   });
 
   // a wheel turns the page only once the slide itself cannot scroll further, and a
@@ -197,7 +278,7 @@ const deck = (() => {
     if (!onDial && ((e.deltaY > 0 && !atBottom(el)) || (e.deltaY < 0 && !atTop(el)))) { sum = 0; return; }
     sum += e.deltaY;
     if (Math.abs(sum) < 40) return;
-    sum > 0 ? next() : prev();
+    go(sum > 0 ? 1 : -1);
     sum = 0;
     lockUntil = now + 700;
   }, { passive: true });
@@ -212,7 +293,7 @@ const deck = (() => {
     if (sx == null) return;
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     sx = null;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > 1.6 * Math.abs(dy)) dx < 0 ? next() : prev();
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 1.6 * Math.abs(dy)) go(dx < 0 ? 1 : -1);
   }, { passive: true });
 
   // a link like page.html#6 opens on that slide, which helps when presenting
