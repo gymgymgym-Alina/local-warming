@@ -172,6 +172,8 @@ const deck = (() => {
       document.body.dataset.room = cl.contains("slide-cover") || cl.contains("slide-fridge") ? "fridge"
         : cl.contains("slide-oven") ? "oven" : cl.contains("slide-table") ? "table" : "";
       if (typeof syncBulb === "function") syncBulb();
+      // the fridge door opens onto the ingredients
+      if (e.el.id === "ingredients" && before && typeof sfx !== "undefined") sfx.fridge();
       hideTip();
       // the timer keeps running only while its kitchen is on screen
       if (e.el.id !== "kitchen" && typeof stopPlay === "function") stopPlay();

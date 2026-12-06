@@ -161,7 +161,7 @@ document.querySelectorAll(".souvenir").forEach(m => {
   m.addEventListener("click", () => {
     if (dragged) { dragged = false; return; }
     setCity(m.dataset.city);
-    sfx.clack();
+    sfx.pop();
     m.classList.remove("is-picked");
     void m.offsetWidth;   // restart the wiggle
     m.classList.add("is-picked");

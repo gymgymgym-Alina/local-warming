@@ -364,8 +364,10 @@ function goTo(i) {
   document.querySelector(".taster")?.classList.toggle("is-on", i === 2);
   // sounds: the dish roars as the clock runs in step 2, and the diner tucks in at step 3
   if (stageFire) { stageFire.stop(); stageFire = null; }
-  if (i === 1) stageFire = sfx.fire(3, 0.4 + 0.6 * cookOf(focusCity().end));
-  if (i === 2) sfx.chomp();
+  // only when the story is on screen: a new city picked elsewhere rebuilds the stage quietly
+  const live = document.body.dataset.slide === "story";
+  if (live && i === 1) stageFire = sfx.fire(3, 0.4 + 0.6 * cookOf(focusCity().end));
+  if (live && i === 2) sfx.chomp();
 }
 
 // rebuild the stage and replay the current step, e.g. after a resize or a new city

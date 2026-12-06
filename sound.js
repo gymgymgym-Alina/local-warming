@@ -1,7 +1,8 @@
 // Kitchen sounds. Most are made on the spot with the Web Audio API: the knob's click, the
 // oven light and the table lamp switching, ice clinking out of the dispenser, fire roaring
-// as a dish cooks, a magnet snapping onto the fridge, a cookbook's page turning. The diner's
-// chewing is a recording (sounds/chew.mp3). A speaker button in the panel mutes it all, and the page remembers.
+// as a dish cooks, a magnet snapping onto the fridge or popping when tapped. The diner
+// chewing, the fridge door opening and the cookbook's pages turning are recordings, in
+// sounds/. A speaker button in the panel mutes it all, and the page remembers.
 // Browsers only allow sound after a click or a key press, so nothing plays before that.
 
 const sfx = (() => {
@@ -97,15 +98,17 @@ const sfx = (() => {
   function fire(seconds = 3, peak = 1) {
     const c = ac(); if (!c) return { stop() {} };
     const t = c.currentTime;
+    // a fire with no end (the kitchen timer) builds up over a few seconds, then holds
+    const build = isFinite(seconds) ? seconds : 4;
     const bus = c.createGain();
     bus.gain.setValueAtTime(0.0001, t);
-    bus.gain.linearRampToValueAtTime(0.5 * peak, t + Math.min(1.2, seconds * 0.4));
+    bus.gain.linearRampToValueAtTime(0.5 * peak, t + Math.min(1.2, build * 0.4));
     bus.connect(master);
     const roar = c.createBufferSource();
     roar.buffer = noiseBuf; roar.loop = true;
     const lp = c.createBiquadFilter();
     lp.type = "lowpass"; lp.frequency.setValueAtTime(220, t);
-    lp.frequency.linearRampToValueAtTime(520 + 300 * peak, t + seconds);
+    lp.frequency.linearRampToValueAtTime(520 + 300 * peak, t + build);
     const rg = c.createGain(); rg.gain.value = 0.7;
     roar.connect(lp).connect(rg).connect(bus);
     roar.start(t);
@@ -113,7 +116,7 @@ const sfx = (() => {
     let n = 0;
     const crackle = setInterval(() => {
       if (!ctx) return;
-      const now = ctx.currentTime, busy = Math.min(1, (now - t) / Math.max(0.5, seconds * 0.6));
+      const now = ctx.currentTime, busy = Math.min(1, (now - t) / Math.max(0.5, build * 0.6));
       const pops = Math.random() < 0.35 + busy * 0.5 ? 1 + Math.floor(Math.random() * 2 * busy) : 0;
       for (let i = 0; i < pops; i++) {
         hiss(c, now + Math.random() * 0.07, {
@@ -138,6 +141,14 @@ const sfx = (() => {
     return { stop };
   }
 
+  // a souvenir magnet tapped to pick its city: a small round pop
+  function pop() {
+    const c = ac(); if (!c) return;
+    const t = c.currentTime;
+    tone(c, t, { freq: 420, to: 1100, dur: 0.075, gain: 0.32, attack: 0.004 });
+    tone(c, t + 0.01, { freq: 1300, to: 1700, dur: 0.05, gain: 0.06 });
+  }
+
   // a magnet snapping onto the fridge door
   function clack() {
     const c = ac(); if (!c) return;
@@ -146,56 +157,49 @@ const sfx = (() => {
     tone(c, t, { freq: 320, to: 180, dur: 0.06, type: "triangle", gain: 0.12 });
   }
 
-  // a cookbook page turning: a papery swish that rises as the page lifts, and a soft flap as
-  // it lands on the other side
-  function page() {
-    const c = ac(); if (!c) return;
-    const t = c.currentTime;
-    const src = c.createBufferSource();
-    src.buffer = noiseBuf; src.loop = true;
-    const f = c.createBiquadFilter();
-    f.type = "bandpass"; f.Q.value = 0.8;
-    f.frequency.setValueAtTime(900, t);
-    f.frequency.exponentialRampToValueAtTime(3800, t + 0.22);
-    f.frequency.exponentialRampToValueAtTime(1600, t + 0.42);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.16, t + 0.12);
-    g.gain.linearRampToValueAtTime(0.1, t + 0.3);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
-    src.connect(f).connect(g).connect(master);
-    src.start(t, Math.random() * 1.2);
-    src.stop(t + 0.52);
-    hiss(c, t + 0.46, { dur: 0.06, type: "lowpass", freq: 700, gain: 0.22 });
-  }
-
-  // the diner chewing: a real recording, "Munching Food" by Kodack on Freesound
-  // (freesound.org/s/256311, CC0). It loads after the first click and plays its busiest
-  // three seconds, fading out at the end
-  const CHEW = { url: "sounds/chew.mp3", from: 0.3, len: 2.8 };
-  let chewBuf = null, chewLoading = null;
-  function loadChew() {
-    if (chewBuf || chewLoading || !ctx) return chewLoading;
-    chewLoading = fetch(CHEW.url)
+  // recorded sounds, all CC0 from Freesound: the diner chewing ("Munching Food" by Kodack,
+  // freesound.org/s/256311), the fridge door coming unstuck ("refrigerator door open" by
+  // Yoyodaman234, freesound.org/s/183531) and a cookbook page turning ("Book Turn Page 1"
+  // by esperri, freesound.org/s/119126). Each loads after the first click; from and len
+  // pick the part that plays, which fades out at the end
+  const CLIPS = {
+    chew: { url: "sounds/chew.mp3", from: 0.3, len: 2.8, gain: 1 },
+    fridge: { url: "sounds/fridge-open.mp3", from: 0.03, len: 1.3, gain: 0.8 },
+    page: { url: "sounds/page-turn.mp3", from: 0.12, len: 0.85, gain: 0.55 }
+  };
+  const bufs = {}, loading = {};
+  function load(name) {
+    if (bufs[name] || loading[name] || !ctx) return loading[name];
+    loading[name] = fetch(CLIPS[name].url)
       .then(r => r.arrayBuffer())
       .then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)))
-      .then(buf => { chewBuf = buf; })
-      .catch(() => { chewLoading = null; });
-    return chewLoading;
+      .then(buf => { bufs[name] = buf; })
+      .catch(() => { loading[name] = null; });
+    return loading[name];
   }
-  function chomp() {
+  const loadAll = () => Object.keys(CLIPS).forEach(load);
+  // play a clip; one not loaded yet plays as soon as it arrives, if that is soon enough
+  function clip(name) {
     const c = ac(); if (!c) return;
-    if (!chewBuf) { loadChew()?.then(() => chewBuf && chomp()); return; }
-    const t = c.currentTime + 0.05;
+    if (!bufs[name]) {
+      const asked = Date.now();
+      load(name)?.then(() => bufs[name] && Date.now() - asked < 600 && clip(name));
+      return;
+    }
+    const { from, len, gain } = CLIPS[name];
+    const t = c.currentTime + 0.02;
     const src = c.createBufferSource(), g = c.createGain();
-    src.buffer = chewBuf;
+    src.buffer = bufs[name];
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(1, t + 0.03);
-    g.gain.setValueAtTime(1, t + CHEW.len - 0.4);
-    g.gain.linearRampToValueAtTime(0.0001, t + CHEW.len);
+    g.gain.linearRampToValueAtTime(gain, t + 0.02);
+    g.gain.setValueAtTime(gain, t + len - Math.min(0.4, len / 3));
+    g.gain.linearRampToValueAtTime(0.0001, t + len);
     src.connect(g).connect(master);
-    src.start(t, CHEW.from, CHEW.len);
+    src.start(t, from, len);
   }
+  const chomp = () => clip("chew");
+  const fridge = () => clip("fridge");
+  const page = () => clip("page");
 
   // the speaker button in the panel
   const btn = document.getElementById("sound");
@@ -209,13 +213,13 @@ const sfx = (() => {
     try { localStorage.setItem("sound", on ? "on" : "off"); } catch (e) {}
     if (!on && ctx) ctx.suspend();
     sync();
-    if (on) { toggle(true); loadChew(); }
+    if (on) { toggle(true); loadAll(); }
   });
   sync();
   // the first click or key anywhere wakes the audio, so the next sound is ready to play
-  const wake = () => { if (ac()) loadChew(); };
+  const wake = () => { if (ac()) loadAll(); };
   addEventListener("pointerdown", wake, { once: true });
   addEventListener("keydown", wake, { once: true });
 
-  return { tick, toggle, ice, fire, clack, chomp, page };
+  return { tick, toggle, ice, fire, clack, pop, chomp, fridge, page };
 })();

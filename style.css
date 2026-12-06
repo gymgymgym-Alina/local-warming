@@ -1045,7 +1045,8 @@ body[data-slide="cover"] .oven-handle i, body[data-slide="ingredients"] .oven-ha
 body[data-slide="cover"] .heating, body[data-slide="ingredients"] .heating { opacity: 0; }
 /* at the table the food is out of the oven, so its door handle steps back too */
 body[data-slide="saves"] .oven-handle i, body[data-slide="ovens"] .oven-handle i,
-body[data-slide="takeaway"] .oven-handle i { opacity: 0; transform: translateY(-8px); }
+body[data-slide="takeaway"] .oven-handle i,
+body[data-slide="glossary"] .oven-handle i, body[data-slide="notes"] .oven-handle i { opacity: 0; transform: translateY(-8px); }
 body[data-slide="cover"], body[data-slide="ingredients"] { --display-ink: var(--ice); }
 
 .slide-cover {
@@ -1415,6 +1416,18 @@ body[data-slide="cover"], body[data-slide="ingredients"] { --display-ink: var(--
 
 /* the oven light: the bulb switches the lamp inside every window on and off */
 :root.lamp-on { --lamp: 1; }
+/* the story and kitchen windows have no cavity of their own, so their lamp is drawn over the
+   charts: a bulb in a little hood at the top of the glass and a warm wash of light below it,
+   screened on so it brightens the chart without hiding it */
+.oven-glass:not(.oven-view)::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(17px 11px at 50% 0, rgba(255, 231, 168, calc(0.25 + var(--lamp) * 0.75)) 0 90%, transparent 100%),
+    radial-gradient(70px 34px at 50% 0, rgba(255, 214, 140, calc(var(--lamp) * 0.7)), transparent 100%),
+    radial-gradient(80% 65% at 50% 0, rgba(255, 205, 130, calc((var(--lamp) - 0.35) * 0.55)), transparent 78%);
+  mix-blend-mode: screen;
+}
 
 
 /* ---------- the corner switch changes with the room ---------- */
@@ -1786,15 +1799,9 @@ body[data-room="table"] .pendant { opacity: 1; transform: none; }
 }
 
 /* ---------- the recipe book: the glossary and the kitchen notes are an open cookbook
-   lying on a wooden counter. Two cream pages meet at a shaded spine with a ribbon in the
+   lying on the kitchen table. Two cream pages meet at a shaded spine with a ribbon in the
    gutter; the text flows down the left page and on to the right, as in a printed book ---------- */
 
-#glossary, #notes {
-  background:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 9px, rgba(255, 215, 170, 0.03) 9px 11px, transparent 11px 23px),
-    repeating-linear-gradient(1.2deg, transparent 0 63px, rgba(0, 0, 0, 0.18) 63px 65px, transparent 65px 150px),
-    radial-gradient(120% 80% at 50% 45%, #3b2617, #24170e 70%, #160e08);
-}
 .slide-inner.book-wrap { max-width: 68rem; padding: 1rem 1.5rem 3.3rem; }
 
 .book {
