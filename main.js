@@ -747,7 +747,7 @@ function draw() {
     { name: state.city, color: seriesColor(1), values: cityLo, label: false },
     { name: "30-city mean", color: css("--muted"), dash: "4 3", values: meanHi }
   ], {
-    yLabel: `${state.city}, low and high emissions`,
+    yLabel: `${state.city}: °C warmer than 1981 to 2010, low and high emissions`,
     doneness: true,
     annotate: c => {
       const hi = endAvg(cityHi), lo = endAvg(cityLo);
@@ -762,7 +762,7 @@ function draw() {
   const shown = allModels.filter(s => state.models.has(s.name));
 
   lineChart("#chart-models", 320, shown, {
-    yLabel: `${state.city}, high emissions, by model`, yDomain: span, doneness: true,
+    yLabel: `${state.city}: °C warmer than 1981 to 2010, high emissions, by model`, yDomain: span, doneness: true,
     annotate: c => {
       if (shown.length < 2) return;
       const ends = shown.map(s => ({ s, v: endAvg(s.values) })).sort((a, b) => a.v - b.v);
@@ -774,7 +774,8 @@ function draw() {
       c.under.append("path").attr("class", "note-line")
         .attr("d", `M${x0 - 4},${y0}H${x0}V${y1}H${x0 - 4}`);
       // the note sits in the empty top band of the plot, with a leader down to the bracket
-      const ny = 4, nx = c.x(2072);
+      // (below the "history | projections" labels, which share the top row)
+      const ny = 22, nx = c.x(2072);
       noteText(c.g, nx, ny + 8, [
         `models disagree by ${(hi.v - lo.v).toFixed(1)}°`,
         `${lo.v.toFixed(1)}° to ${hi.v.toFixed(1)}° by 2090 to 2100`

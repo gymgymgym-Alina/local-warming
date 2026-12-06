@@ -576,7 +576,7 @@ figcaption { font-size: 0.8rem; color: var(--ink-2); margin-top: 0.7rem; line-he
 .step-inner b { font-weight: 600; }
 .story-stage { min-width: 0; position: relative; }
 .stage-land .land { transition: none; }
-.done-label { font: 700 17px var(--hand); fill: var(--ink-2); }
+.done-label { font: 700 14px var(--hand); fill: var(--muted); }
 .step-inner .kicker { font-size: 1.35rem; margin-bottom: 0.3rem; }
 .takeaway-you { font-weight: 600; }
 
@@ -1726,7 +1726,9 @@ body[data-room="table"] .pendant { opacity: 1; transform: none; }
 .stage-year { font-size: 22px; }
 
 /* charts: tick numbers are clock digits, the labels written on in grease pencil */
-.axis text { font-family: var(--clock); font-size: 10px; letter-spacing: 0; }
+.axis text { font-family: var(--clock); font-size: 12px; letter-spacing: 0; fill: var(--ink-2); }
+/* the units under an axis: plain, so the numbers read as data and not as decoration */
+.axis-title { font-family: var(--sans); font-size: 11.5px; fill: var(--ink-2); }
 .mark-label, .note, .split-label, .twin-label, .stage-title, .legend { font-family: var(--pen); }
 .mark-label, .note { font-size: 13.5px; }
 .split-label { font-size: 12.5px; letter-spacing: 0; }

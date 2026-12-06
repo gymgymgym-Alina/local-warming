@@ -40,6 +40,9 @@ const deck = (() => {
   // place that where the slide comes to rest, in the deck
   const handle = document.querySelector(".oven-handle");
   const deckEl = document.getElementById("deck");
+  // the window itself never scrolls, only the slide inside it. The browser can still shift
+  // it when something near its edge takes focus (the guess buttons do), so put it back
+  deckEl.addEventListener("scroll", () => { deckEl.scrollTop = 0; deckEl.scrollLeft = 0; });
   const display = document.querySelector(".oven-display");
   function alignHandle() {
     // each oven slide: the cabinet runs from the left wall to just short of the window's frame
@@ -301,6 +304,11 @@ const deck = (() => {
   // a link like page.html#6 opens on that slide, which helps when presenting
   const start = Math.max(1, parseInt(location.hash.slice(1), 10) || 1) - 1;
   show(start);
+  // and typing a new #number into the address bar jumps there without a reload
+  addEventListener("hashchange", () => {
+    const n = parseInt(location.hash.slice(1), 10);
+    if (n >= 1) show(n - 1);
+  });
 
   return {
     // called once the data and the story stage exist

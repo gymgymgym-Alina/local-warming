@@ -53,8 +53,14 @@ function buildStage() {
       .attr("x", d => x((d.a + d.b) / 2)).attr("y", ih + 42)
       .text(d => DONENESS[d.i]);
   gAxis.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`)
-    .call(d3.axisBottom(x).ticks(5).tickFormat(v => v + "°"))
+    // a phone's axis is short: every other number, so they do not run together
+    .call(d3.axisBottom(x).ticks(iw < 320 ? 3 : 5).tickFormat(v => (v ? `+${v}°` : "0°")))
     .call(a => a.select(".domain").remove());
+  // what the numbers mean, under the city names where the axis row has room
+  gAxis.append("text").attr("class", "axis-title").attr("text-anchor", "end")
+    .attr("x", -12).attr("y", ih + 4).attr("dy", "0.9em")
+    .selectAll("tspan").data(["°C warmer than", "1981 to 2010 →"]).join("tspan")
+    .attr("x", -12).attr("dy", (d, i) => (i ? "1.15em" : "0.9em")).text(d => d);
   // the axis is a meat thermometer: a tube colored by doneness, its bulb at zero
   const probe = gAxis.append("g").attr("class", "probe").attr("transform", `translate(0,${ih})`);
   probe.append("rect").attr("class", "probe-tube").attr("x", -6).attr("y", -4)
@@ -286,7 +292,11 @@ const STEPS = [
     }
   },
   {   // 4  line them up
-    title: () => "Warming by 2090 to 2100, high emissions",
+    // the chart titles from here on say what the chart shows, in numbers
+    title: () => {
+      const [lo, hi] = d3.extent(D.cities, c => c.end);
+      return `High emissions: cities warm +${lo.toFixed(1)}° to +${hi.toFixed(1)}° by 2090 to 2100`;
+    },
     enter() {
       S.gArc.transition().duration(dur(300)).attr("opacity", 0);
       S.bigYear.transition().duration(dur(300)).attr("opacity", 0);
@@ -302,7 +312,10 @@ const STEPS = [
     }
   },
   {   // 5  what cutting emissions buys
-    title: () => "Low and high emissions, by 2090 to 2100",
+    title: () => {
+      const [lo, hi] = d3.extent(D.cities, c => c.end - c.low);
+      return `Low emissions spares every city ${lo.toFixed(1)}° to ${hi.toFixed(1)}° by 2090 to 2100`;
+    },
     enter() {
       S.gLand.transition().duration(dur(300)).attr("opacity", 0);
       S.gArc.transition().duration(dur(300)).attr("opacity", 0);
@@ -322,7 +335,7 @@ const STEPS = [
     }
   },
   {   // 6  how sure are we: each average dot stretches into the range of the four models
-    title: () => "Where the four models land, high emissions, 2090 to 2100",
+    title: () => "The four models differ on how much, but every one says warmer",
     enter() {
       for (const g of [S.gLand, S.gArc, S.bigYear, S.gLow, S.gLink])
         g.transition().duration(dur(300)).attr("opacity", 0);
@@ -351,7 +364,10 @@ function goTo(i) {
   const prev = STEPS[curStep];
   if (prev && prev.exit) prev.exit();
   curStep = i;
-  S.title.text(STEPS[i].title());
+  S.title.style("font-size", null).text(STEPS[i].title());
+  // a long title on a narrow stage shrinks to fit its line
+  const tw = S.title.node().getComputedTextLength(), room = S.w - 20;
+  if (tw > room) S.title.style("font-size", `${(parseFloat(getComputedStyle(S.title.node()).fontSize) * room / tw).toFixed(1)}px`);
   STEPS[i].enter();
   // notes come in after the dots have settled, and leave at once
   S.gNote4.transition().delay(i === 4 ? dur(1300) : 0).duration(dur(400)).attr("opacity", i === 4 ? 1 : 0);
