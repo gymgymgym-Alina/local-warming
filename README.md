@@ -1,7 +1,6 @@
 # How Much Will Your City Warm?
 
-DSC 106 final project. An explorable explanation about why a global average
-temperature target says very little about any particular city.
+An explorable explanation about why a global average temperature target says very little about any particular city.
 
 Live page: https://gymgymgym-Alina.github.io/local-warming/
 
