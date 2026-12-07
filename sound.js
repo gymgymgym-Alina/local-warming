@@ -1,10 +1,3 @@
-// Kitchen sounds. Most are made on the spot with the Web Audio API: the knob's click, the
-// oven light and the table lamp switching, ice clinking out of the dispenser, fire roaring
-// as a dish cooks, a magnet snapping onto the fridge or popping when tapped. The diner
-// chewing, the fridge door opening and the cookbook's pages turning are recordings, in
-// sounds/. A speaker button in the panel mutes it all, and the page remembers.
-// Browsers only allow sound after a click or a key press, so nothing plays before that.
-
 const sfx = (() => {
   let on = true;
   try { on = localStorage.getItem("sound") !== "off"; } catch (e) {}
@@ -28,7 +21,7 @@ const sfx = (() => {
     } catch (e) { return null; }
   }
 
-  // a burst of filtered noise with a quick attack and an exponential fade
+
   function hiss(c, t, { dur, type = "bandpass", freq = 1000, q = 1, gain = 0.3, attack = 0.003, out = master }) {
     const src = c.createBufferSource();
     src.buffer = noiseBuf; src.loop = true;
@@ -42,7 +35,7 @@ const sfx = (() => {
     src.start(t, Math.random() * 1.5);
     src.stop(t + dur + 0.05);
   }
-  // a pitched blip, optionally sliding to another pitch
+
   function tone(c, t, { freq, to, dur, type = "sine", gain = 0.2, attack = 0.002, out = master }) {
     const o = c.createOscillator();
     o.type = type;
@@ -57,7 +50,6 @@ const sfx = (() => {
     o.stop(t + dur + 0.05);
   }
 
-  // the oven knob: one dry ratchet click per notch
   let lastTick = 0;
   function tick() {
     const c = ac(); if (!c) return;
@@ -68,7 +60,6 @@ const sfx = (() => {
     tone(c, t, { freq: 1650, dur: 0.022, type: "triangle", gain: 0.06 });
   }
 
-  // a light switch: a sharp snap, then a softer return; on, the bulb gives a faint ping
   function toggle(isOn) {
     const c = ac(); if (!c) return;
     const t = c.currentTime;
@@ -78,7 +69,7 @@ const sfx = (() => {
     else tone(c, t + 0.05, { freq: 140, to: 90, dur: 0.12, gain: 0.08 });
   }
 
-  // ice: each cube clinks when it lands and again, softer, when it bounces
+
   function ice(times) {
     const c = ac(); if (!c) return;
     const t0 = c.currentTime;
@@ -93,8 +84,7 @@ const sfx = (() => {
     });
   }
 
-  // fire: a low roar of filtered noise under random crackles, swelling with the heat.
-  // Returns a handle whose stop() fades it out early
+  
   function fire(seconds = 3, peak = 1) {
     const c = ac(); if (!c) return { stop() {} };
     const t = c.currentTime;
